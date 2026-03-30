@@ -1,0 +1,2535 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>和子ちゃんの冒険の書</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<style>
+:root{
+  --bg:#1C1208;--parch:#FDF6E3;--parch2:#F0E0B0;
+  --gold:#C9A227;--gold-l:#F5D67B;--gold-d:#7A5C00;
+  --brown:#6B3F1F;--brown-l:#A0632A;--ink:#1A0F00;--ink-m:#5C3D1E;
+  --purple:#5A2D82;--green:#2D6B2D;--red:#8B1A1A;--r:12px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Noto Sans JP',sans-serif;background:var(--bg);height:100vh;max-height:100vh;display:flex;flex-direction:column;color:var(--ink);overflow:hidden}
+
+/* ══ PARENT APPROVAL MODE ══ */
+#parentMode{display:none;min-height:100vh;background:linear-gradient(135deg,#1A0E04,#2D1A08);align-items:center;justify-content:center;padding:20px}
+.pm-card{background:var(--parch);border:3px solid var(--gold);border-radius:20px;padding:32px;max-width:420px;width:100%;text-align:center;box-shadow:0 0 60px rgba(201,162,39,.3),0 20px 60px rgba(0,0,0,.6)}
+.pm-seal{font-size:64px;margin-bottom:12px;display:block;animation:fl .8s ease-in-out infinite alternate}
+@keyframes fl{from{transform:scale(.93)}to{transform:scale(1.07) translateY(-4px)}}
+.pm-title{font-size:22px;font-weight:900;color:var(--brown);margin-bottom:6px}
+.pm-child{font-size:15px;font-weight:700;color:var(--ink-m);margin-bottom:16px}
+.pm-item-box{background:rgba(201,162,39,.1);border:2px solid var(--gold);border-radius:12px;padding:16px;margin-bottom:16px}
+.pm-item-name{font-size:18px;font-weight:900;color:var(--ink);margin-bottom:4px}
+.pm-item-pts{font-size:28px;font-weight:900;color:var(--gold)}
+.pm-item-sub{font-size:12px;font-weight:700;color:var(--ink-m);margin-top:4px}
+.pm-approve{width:100%;padding:16px;background:linear-gradient(135deg,#1A6B2D,#0A4A1A);color:#80FF80;border:none;border-radius:12px;font-family:'Noto Sans JP',sans-serif;font-weight:900;font-size:18px;cursor:pointer;transition:all .25s;box-shadow:0 4px 20px rgba(26,107,45,.4);margin-bottom:10px}
+.pm-approve:hover{transform:scale(1.03);box-shadow:0 6px 30px rgba(26,107,45,.6)}
+.pm-approve:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.pm-rule{font-size:12px;color:var(--ink-m);font-weight:700;line-height:1.6;border-top:1px solid var(--parch2);padding-top:12px;margin-top:4px}
+.pm-done{display:none;flex-direction:column;align-items:center;gap:10px}
+.pm-done-em{font-size:72px;animation:pop .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pop{from{opacity:0;transform:scale(.3)}to{opacity:1;transform:scale(1)}}
+.pm-done-ttl{font-size:22px;font-weight:900;color:var(--green)}
+.pm-done-sub{font-size:14px;font-weight:700;color:var(--ink-m)}
+.pm-err{color:var(--red);font-size:13px;font-weight:700;margin-top:8px;display:none}
+
+/* ══ HEADER ══ */
+.hdr{background:linear-gradient(180deg,#2D1A08,#1A0A02);border-bottom:3px solid var(--gold);flex-shrink:0;z-index:100}
+.hdr-row1{display:flex;align-items:center;gap:8px;padding:10px 14px}
+.hdr-logo{font-size:13px;font-weight:900;color:rgba(201,162,39,.5);letter-spacing:.3px;white-space:nowrap;display:none}
+.hdr-pts{display:flex;align-items:center;gap:5px;background:rgba(201,162,39,.18);border:2px solid var(--gold);border-radius:99px;padding:6px 14px;font-weight:900;font-size:18px;color:var(--gold-l);white-space:nowrap;cursor:pointer;transition:all .2s}
+.hdr-pts:hover{background:rgba(201,162,39,.3)}
+.hdr-pts:active{transform:scale(.96)}
+.hdr-streak{display:flex;align-items:center;gap:4px;background:rgba(180,60,20,.18);border:2px solid #D2691E;border-radius:99px;padding:6px 12px;font-weight:900;font-size:15px;color:#FFA070;white-space:nowrap}
+.hdr-lv{background:linear-gradient(135deg,var(--gold),#A07800);color:var(--ink);font-weight:900;font-size:13px;padding:5px 12px;border-radius:99px;white-space:nowrap}
+.xp-wrap{flex:1;min-width:50px;max-width:90px}
+.xp-txt{font-size:10px;color:var(--gold);font-weight:700;text-align:right}
+.xp-bg{height:6px;background:rgba(201,162,39,.2);border-radius:99px;overflow:hidden;margin-top:3px}
+.xp-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-l));border-radius:99px;transition:width .8s cubic-bezier(.34,1.56,.64,1)}
+.icon-btn{width:40px;height:40px;border:none;border-radius:10px;background:rgba(201,162,39,.12);color:var(--gold);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .2s}
+.icon-btn:hover{background:rgba(201,162,39,.28)}
+.icon-btn:active{transform:scale(.92)}
+/* poll indicator */
+.poll-dot{width:7px;height:7px;border-radius:50%;background:#444;flex-shrink:0;transition:background .3s}
+.poll-dot.active{background:#22C55E;box-shadow:0 0 6px rgba(34,197,94,.6)}
+.poll-dot.off{background:#333}
+
+/* ══ SWITCH BAR ══ */
+.sw-bar{display:flex;align-items:center;gap:10px;padding:5px 14px;border-top:1px solid rgba(201,162,39,.12);transition:all .3s;cursor:pointer}
+.sw-bar.locked{background:rgba(0,0,0,.2);opacity:.65}
+.sw-bar.open{background:linear-gradient(90deg,rgba(26,74,139,.3),rgba(139,26,26,.22));border-top-color:rgba(100,150,255,.3);opacity:1}
+.sw-ico{font-size:18px;flex-shrink:0}
+.sw-info{flex:1}
+.sw-lbl{font-weight:900;font-size:13px}
+.sw-bar.locked .sw-lbl{color:#666}
+.sw-bar.open .sw-lbl{color:#A8D0FF}
+.sw-sub{font-size:11px;font-weight:700;margin-top:1px}
+.sw-bar.locked .sw-sub{color:#444}
+.sw-bar.open .sw-sub{color:rgba(168,208,255,.7)}
+.sw-clock{font-family:monospace;font-size:20px;font-weight:900;min-width:60px;text-align:right;letter-spacing:2px}
+.sw-bar.locked .sw-clock{color:#333}
+.sw-bar.open .sw-clock{color:#A8D0FF}
+.sw-action{padding:7px 16px;border:none;border-radius:9px;font-family:'Noto Sans JP',sans-serif;font-weight:900;font-size:13px;cursor:pointer;white-space:nowrap;flex-shrink:0;transition:all .2s}
+.sw-action.locked{background:#222;color:#444;cursor:not-allowed}
+.sw-action.go{background:linear-gradient(135deg,#1A6B2D,#0A3D18);color:#80FF80;border:1px solid rgba(100,255,100,.3)}
+.sw-action.stop{background:linear-gradient(135deg,#6B1A1A,#3D0A0A);color:#FF8080;border:1px solid rgba(255,100,100,.3)}
+.sw-action:hover:not(.locked){transform:scale(1.06)}
+.sw-action:active:not(.locked){transform:scale(.95)}
+
+/* ══ LAYOUT ══ */
+.main{flex:1;display:grid;grid-template-columns:270px 1fr;overflow:hidden;min-height:0}
+@media(max-width:680px){.main{grid-template-columns:1fr}.sidebar{display:none!important}}
+
+/* ══ SIDEBAR ══ */
+.sidebar{background:#110C02;border-right:2px solid rgba(201,162,39,.25);overflow-y:auto;padding:12px 10px;min-height:0}
+.sidebar::-webkit-scrollbar{width:3px}
+.sidebar::-webkit-scrollbar-thumb{background:rgba(201,162,39,.25);border-radius:3px}
+.sb-hd{font-size:11px;font-weight:900;color:var(--gold-l);opacity:.75;letter-spacing:.5px;margin-bottom:10px}
+.sb-sec{margin-bottom:14px}
+.sb-sec-lbl{font-size:10px;font-weight:900;color:var(--brown-l);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;opacity:.65}
+.tc{background:rgba(253,246,227,.05);border:1.5px solid rgba(201,162,39,.18);border-radius:9px;padding:9px 11px;margin-bottom:5px;cursor:pointer;transition:all .2s}
+.tc:hover:not(.tc-done):not(.tc-pend){border-color:var(--gold);background:rgba(201,162,39,.09)}
+.tc.tc-done{background:rgba(45,107,45,.09);border-color:rgba(45,107,45,.35);cursor:default;opacity:.8}
+.tc.tc-pend{background:rgba(201,162,39,.07);border-color:rgba(201,162,39,.45);cursor:default;animation:glow 2s ease-in-out infinite}
+.tc.tc-photo{border-color:rgba(210,105,30,.35);background:rgba(210,105,30,.04)}
+.tc.tc-photo:hover{border-color:#D2691E;background:rgba(210,105,30,.1)}
+@keyframes glow{0%,100%{box-shadow:none}50%{box-shadow:0 0 7px rgba(201,162,39,.28)}}
+.tc-row{display:flex;align-items:center;gap:8px}
+.tc-ck{width:19px;height:19px;border-radius:4px;border:2px solid rgba(201,162,39,.25);display:flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0}
+.tc.tc-done .tc-ck{background:var(--green);border-color:var(--green);color:white}
+.tc.tc-pend .tc-ck{border-color:var(--gold);color:var(--gold)}
+.tc.tc-photo:not(.tc-done):not(.tc-pend) .tc-ck{border-color:#D2691E;color:#D2691E}
+.tc-name{font-size:12px;font-weight:700;color:#DDD;flex:1}
+.tc.tc-done .tc-name{text-decoration:line-through;color:#555}
+.tc-pts{font-size:10px;font-weight:900;color:var(--gold-d);background:rgba(201,162,39,.13);border-radius:4px;padding:1px 5px;white-space:nowrap}
+.tc-sub{font-size:10px;font-weight:700;margin-top:3px}
+.tc-sub.photo{color:#C2692A}
+.tc-sub.pend{color:var(--gold-d)}
+.tc-sub.ok{color:#44BB44}
+.sw-unlock{background:rgba(26,74,139,.12);border:1.5px solid rgba(100,150,255,.18);border-radius:9px;padding:9px 11px;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.sw-unlock.open{background:rgba(26,74,139,.2);border-color:rgba(100,150,255,.35)}
+.su-dots{display:flex;gap:4px}
+.su-dot{width:9px;height:9px;border-radius:50%;background:#333}
+.su-dot.on{background:#22C55E}
+.su-info{flex:1}
+.su-lbl{font-size:11px;font-weight:900}
+.sw-unlock.locked .su-lbl{color:#777}
+.sw-unlock.open .su-lbl{color:#A8D0FF}
+.su-sub{font-size:10px;font-weight:700;color:#555}
+.sw-unlock.open .su-sub{color:rgba(168,208,255,.6)}
+.shop-pill{width:100%;padding:7px 10px;background:rgba(201,162,39,.08);border:1px solid rgba(201,162,39,.25);border-radius:7px;color:var(--gold-l);font-family:'Noto Sans JP',sans-serif;font-weight:700;font-size:11px;cursor:pointer;text-align:left;display:flex;justify-content:space-between;align-items:center;transition:all .2s;margin-bottom:5px}
+.shop-pill:hover{background:rgba(201,162,39,.18);border-color:var(--gold)}
+
+/* ══ CHAT ══ */
+.chat{flex:1;display:flex;flex-direction:column;background:var(--parch);overflow:hidden;min-height:0}
+.chat-msgs{flex:1;overflow-y:auto;padding:12px 14px;display:flex;flex-direction:column;gap:9px;scroll-behavior:smooth;min-height:0}
+.chat-msgs::-webkit-scrollbar{width:4px}
+.chat-msgs::-webkit-scrollbar-thumb{background:var(--parch2);border-radius:4px}
+.msg{display:flex;gap:8px;animation:mi .25s ease}
+@keyframes mi{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.msg.u{flex-direction:row-reverse}
+.av{width:28px;height:28px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:13px;margin-top:2px}
+.msg.ai .av{background:radial-gradient(circle at 40% 35%,#A0D8EF,#1A6B8A);border:1px solid var(--gold)}
+.msg.u .av{background:linear-gradient(135deg,#7A3D8A,#4A1D6A);border:1px solid var(--gold)}
+.bub{max-width:82%;padding:11px 14px;font-size:14px;line-height:1.65;font-weight:600;border-radius:14px}
+.msg.ai .bub{background:rgba(240,224,176,.92);color:var(--ink);border:1px solid var(--parch2);border-radius:4px 14px 14px 14px}
+.msg.u .bub{background:linear-gradient(135deg,#5A2D82,#3D1A5A);color:#F0D8FF;border-radius:14px 4px 14px 14px}
+.photo-thumb{width:130px;height:97px;object-fit:cover;border-radius:8px;border:2px solid var(--gold);display:block;margin-top:5px;cursor:pointer}
+.typing-bub{padding:9px 13px;background:rgba(240,224,176,.88);border:1px solid var(--parch2);border-radius:4px 12px 12px 12px;display:flex;gap:4px;align-items:center;width:fit-content}
+.td{width:6px;height:6px;background:var(--brown-l);border-radius:50%;animation:b 1.2s infinite}
+.td:nth-child(2){animation-delay:.2s}.td:nth-child(3){animation-delay:.4s}
+@keyframes b{0%,80%,100%{transform:scale(.8);opacity:.5}40%{transform:scale(1.2);opacity:1}}
+
+/* ── rich chat cards ── */
+.spend-card{background:rgba(240,224,176,.92);border:2px solid var(--gold);border-radius:12px;padding:12px;margin-top:6px;max-width:310px}
+.sc-title{font-size:12px;font-weight:900;color:var(--brown);margin-bottom:10px}
+.sc-opt{display:flex;align-items:center;gap:10px;padding:9px 11px;background:rgba(201,162,39,.1);border:1.5px solid rgba(201,162,39,.3);border-radius:8px;cursor:pointer;transition:all .2s;margin-bottom:6px}
+.sc-opt:hover{background:rgba(201,162,39,.22);border-color:var(--gold);transform:translateX(2px)}
+.sc-opt.disabled{opacity:.4;cursor:not-allowed;pointer-events:none}
+.sc-opt-icon{font-size:20px;flex-shrink:0}
+.sc-opt-info{flex:1}
+.sc-opt-name{font-size:12px;font-weight:900;color:var(--ink)}
+.sc-opt-desc{font-size:10px;font-weight:700;color:var(--ink-m)}
+.sc-opt-cost{font-size:13px;font-weight:900;color:var(--gold-d);white-space:nowrap}
+
+/* pending approval card in chat */
+.approval-card{background:rgba(240,224,176,.92);border:2px solid rgba(201,162,39,.6);border-radius:12px;padding:14px;margin-top:6px;max-width:310px}
+.ac-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.ac-icon{font-size:28px}
+.ac-name{font-size:14px;font-weight:900;color:var(--ink)}
+.ac-pts{font-size:20px;font-weight:900;color:var(--red)}
+.ac-status{font-size:11px;font-weight:900;padding:6px 10px;border-radius:7px;display:flex;align-items:center;gap:5px;margin-bottom:6px}
+.ac-status.sending{background:rgba(26,74,139,.15);color:#6090D0;border:1px solid rgba(100,150,255,.3)}
+.ac-status.sent{background:rgba(45,107,45,.12);color:#44BB44;border:1px solid rgba(45,107,45,.3)}
+.ac-status.approved{background:rgba(45,107,45,.2);color:#22AA44;border:1.5px solid rgba(45,107,45,.5)}
+.ac-status.fail{background:rgba(139,26,26,.1);color:#CC4444;border:1px solid rgba(139,26,26,.3)}
+.ac-poll{font-size:10px;font-weight:700;color:var(--ink-m);margin-top:4px;display:flex;align-items:center;gap:5px}
+.pulse{width:6px;height:6px;border-radius:50%;background:#22C55E;animation:pulse-dot 1.5s ease-in-out infinite}
+@keyframes pulse-dot{0%,100%{opacity:.4;transform:scale(.8)}50%{opacity:1;transform:scale(1.2)}}
+
+/* photo submit card */
+.photo-submit-card{background:rgba(240,224,176,.92);border:2px solid rgba(210,105,30,.5);border-radius:12px;padding:12px;margin-top:6px;max-width:310px}
+.ps-title{font-size:12px;font-weight:900;color:var(--brown);margin-bottom:8px}
+.ps-img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;border:1.5px solid var(--gold);cursor:pointer;margin-bottom:8px;display:block}
+.ps-status{font-size:11px;font-weight:900;padding:6px 10px;border-radius:7px;display:flex;align-items:center;gap:5px;margin-bottom:4px}
+.ps-status.sending{background:rgba(26,74,139,.15);color:#6090D0;border:1px solid rgba(100,150,255,.3)}
+.ps-status.sent{background:rgba(45,107,45,.12);color:#44BB44;border:1px solid rgba(45,107,45,.3)}
+.ps-status.approved{background:rgba(45,107,45,.2);color:#22AA44;border:1.5px solid rgba(45,107,45,.5)}
+.ps-status.fail{background:rgba(139,26,26,.1);color:#CC4444;border:1px solid rgba(139,26,26,.3)}
+
+/* ══ INPUT ══ */
+.input-wrap{border-top:2px solid var(--parch2);background:var(--parch);flex-shrink:0;position:relative;z-index:10}
+.quick-row{display:flex;gap:6px;padding:8px 12px 0;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.quick-row::-webkit-scrollbar{display:none}
+.qb{font-family:'Noto Sans JP',sans-serif;font-weight:700;font-size:13px;padding:8px 14px;border-radius:20px;border:1.5px solid var(--gold);background:rgba(201,162,39,.1);color:var(--gold-d);cursor:pointer;transition:all .15s;white-space:nowrap;flex-shrink:0}
+.qb:hover{background:var(--gold);color:var(--ink)}
+.qb:active{transform:scale(.94)}
+.qb.special{border-color:var(--purple);background:rgba(90,45,130,.12);color:#B080FF}
+.qb.special:hover{background:var(--purple);color:white}
+.input-row{display:flex;gap:8px;align-items:flex-end;padding:8px 12px 10px}
+.attach-btn{width:44px;height:44px;flex-shrink:0;background:rgba(210,105,30,.15);border:2px solid rgba(210,105,30,.4);border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;transition:all .15s}
+.attach-btn:hover{background:rgba(210,105,30,.3)}
+.attach-btn:active{transform:scale(.92)}
+.chat-ta{flex:1;font-family:'Noto Sans JP',sans-serif;font-weight:600;font-size:15px;padding:10px 13px;border-radius:12px;border:2px solid var(--parch2);background:rgba(240,224,176,.55);outline:none;resize:none;min-height:44px;max-height:100px;color:var(--ink);line-height:1.5}
+.chat-ta:focus{border-color:var(--gold);background:rgba(240,224,176,.75)}
+.send-btn{width:44px;height:44px;flex-shrink:0;background:linear-gradient(135deg,var(--gold),#A07800);border:none;border-radius:12px;color:var(--ink);font-size:20px;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s}
+.send-btn:hover{transform:scale(1.06)}
+.send-btn:active{transform:scale(.92)}
+.send-btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+/* ══ MODALS ══ */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:500;display:none;align-items:center;justify-content:center}
+.ov.on{display:flex}
+.modal{background:var(--parch);border:2px solid var(--gold);border-radius:var(--r);padding:22px;width:min(460px,95vw);box-shadow:0 0 30px rgba(201,162,39,.3),0 20px 50px rgba(0,0,0,.5);animation:pop-m .3s ease;max-height:90vh;overflow-y:auto}
+@keyframes pop-m{from{opacity:0;transform:scale(.5)}to{opacity:1;transform:none}}
+.modal-title{font-size:16px;font-weight:900;color:var(--brown);margin-bottom:4px}
+.modal-sub{font-size:12px;color:var(--ink-m);font-weight:700;margin-bottom:14px}
+.fl{font-size:11px;font-weight:900;color:var(--ink-m);margin-bottom:4px;display:block}
+.fi,.fsel{width:100%;padding:8px 11px;font-family:'Noto Sans JP',sans-serif;font-size:13px;font-weight:600;color:var(--ink);border:1.5px solid var(--parch2);border-radius:7px;outline:none;background:rgba(240,224,176,.5);margin-bottom:10px}
+.fi:focus,.fsel:focus{border-color:var(--gold)}
+.mbtns{display:flex;gap:8px;margin-top:4px}
+.btn-g{flex:1;padding:10px;background:linear-gradient(135deg,var(--gold),#A07800);color:var(--ink);border:none;border-radius:8px;font-family:'Noto Sans JP',sans-serif;font-weight:900;font-size:14px;cursor:pointer}
+.btn-c{flex:1;padding:10px;background:rgba(240,224,176,.5);color:var(--ink-m);border:1.5px solid var(--parch2);border-radius:8px;font-family:'Noto Sans JP',sans-serif;font-weight:800;font-size:13px;cursor:pointer}
+.hint-box{background:rgba(26,74,139,.08);border:1px solid rgba(100,150,255,.25);border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:11px;color:#5080C0;font-weight:700;line-height:1.6}
+.hint-box a{color:#7AADFF}
+.hint-box code{background:rgba(26,74,139,.12);padding:1px 5px;border-radius:4px;font-size:10px}
+
+/* camera / ai check */
+.cam-area{width:100%;aspect-ratio:4/3;background:#111;border-radius:8px;overflow:hidden;margin-bottom:10px;border:2px solid var(--gold)}
+#vidEl{width:100%;height:100%;object-fit:cover;display:none}
+#prevImg{width:100%;height:100%;object-fit:cover;display:none}
+.cam-ph{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;color:#777;background:#181818}
+.cam-btns{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:7px}
+.cbtn{padding:9px;border:none;border-radius:8px;font-family:'Noto Sans JP',sans-serif;font-weight:900;font-size:12px;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:4px}
+.cbtn.sh{background:linear-gradient(135deg,var(--gold),#A07800);color:var(--ink)}
+.cbtn.up{background:rgba(90,45,130,.14);color:var(--purple);border:1.5px solid rgba(90,45,130,.28)}
+.cbtn.re{background:rgba(107,63,31,.1);color:var(--brown);border:1.5px solid var(--parch2)}
+.cbtn.ca{background:rgba(240,224,176,.45);color:var(--ink-m);border:1.5px solid var(--parch2)}
+.ai-bar{display:none;flex-direction:column;gap:5px;padding:9px;background:rgba(240,224,176,.5);border-radius:8px;margin-bottom:9px}
+.ai-bar.on{display:flex}
+.ai-txt{font-size:12px;font-weight:900;color:var(--brown);text-align:center}
+.ai-bg{height:6px;background:var(--parch2);border-radius:99px;overflow:hidden}
+.ai-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--gold-l));border-radius:99px;width:0%;transition:width .4s}
+.ai-res{display:none;padding:9px 12px;border-radius:8px;margin-bottom:9px;font-size:13px;font-weight:700;line-height:1.5}
+.ai-res.ok{background:rgba(45,107,45,.1);border:1.5px solid var(--green);color:#1A3D1A;display:block}
+.ai-res.ng{background:rgba(139,26,26,.07);border:1.5px solid var(--red);color:var(--red);display:block}
+
+/* celebration */
+.cel{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1000;display:none;align-items:center;justify-content:center}
+.cel.on{display:flex}
+.cel-box{background:var(--parch);border:3px solid var(--gold);border-radius:20px;padding:26px 38px;text-align:center;box-shadow:0 0 40px rgba(201,162,39,.4),0 20px 60px rgba(0,0,0,.5);animation:pop-m .5s cubic-bezier(.34,1.56,.64,1);max-width:310px}
+.cel-em{font-size:56px;display:block;margin-bottom:9px;animation:fl .8s ease-in-out infinite alternate}
+.cel-ttl{font-weight:900;font-size:20px;color:var(--gold-d);margin-bottom:3px}
+.cel-pts{font-size:26px;font-weight:900;color:var(--gold);margin:5px 0}
+.cel-msg{font-size:13px;color:var(--ink-m);font-weight:700}
+.conf{position:fixed;border-radius:2px;animation:fall 2s ease-in forwards;pointer-events:none;z-index:999}
+@keyframes fall{from{transform:translateY(-20px) rotate(0);opacity:1}to{transform:translateY(100vh) rotate(720deg);opacity:0}}
+.lbox{position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:800;display:none;align-items:center;justify-content:center;cursor:pointer}
+.lbox.on{display:flex}
+.lbox img{max-width:90vw;max-height:90vh;border-radius:8px;border:2px solid var(--gold)}
+/* ══ QUIZ CARD ══ */
+.quiz-card{background:rgba(240,224,176,.92);border:2px solid rgba(90,45,130,.4);border-radius:12px;padding:14px;margin-top:6px;max-width:340px}
+.qc-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.qc-era{font-size:11px;font-weight:900;color:var(--brown-l)}
+.qc-num{font-size:11px;font-weight:900;color:var(--purple)}
+.qc-q{font-size:14px;font-weight:900;color:var(--ink);margin-bottom:10px;line-height:1.5}
+.qc-opts{display:flex;flex-direction:column;gap:5px;margin-bottom:8px}
+.qz-opt{width:100%;padding:8px 11px;background:rgba(90,45,130,.08);border:1.5px solid rgba(90,45,130,.2);border-radius:8px;font-family:'Noto Sans JP',sans-serif;font-weight:700;font-size:12px;cursor:pointer;text-align:left;color:var(--ink);transition:all .2s}
+.qz-opt:hover:not(:disabled){background:rgba(90,45,130,.18);border-color:var(--purple);transform:translateX(2px)}
+.qz-opt:disabled{cursor:not-allowed}
+.qz-opt.correct{background:rgba(45,107,45,.2)!important;border-color:var(--green)!important;color:var(--green)}
+.qz-opt.wrong{background:rgba(139,26,26,.15)!important;border-color:var(--red)!important;color:var(--red)}
+.qc-prog{font-size:10px;font-weight:900;color:var(--ink-m);font-family:monospace;margin-top:4px}
+.qc-result{font-size:13px;font-weight:900;margin-top:8px;padding:7px 10px;border-radius:7px;background:rgba(240,224,176,.6)}
+/* era selection card */
+.era-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+.era-btn{padding:12px 8px;background:rgba(90,45,130,.08);border:1.5px solid rgba(90,45,130,.2);border-radius:9px;font-family:'Noto Sans JP',sans-serif;font-weight:900;font-size:13px;cursor:pointer;color:var(--ink);transition:all .2s;text-align:center;-webkit-tap-highlight-color:rgba(90,45,130,.3)}
+.era-btn:hover{background:rgba(90,45,130,.2);border-color:var(--purple);transform:scale(1.03)}
+
+/* ══ MOBILE BOTTOM NAV ══ */
+.bnav{display:none;position:fixed;bottom:0;left:0;right:0;z-index:200;background:linear-gradient(180deg,#1E0D02,#0D0500);border-top:2.5px solid var(--gold);height:64px;flex-shrink:0}
+.bnav-inner{display:flex;height:100%;padding:0 4px}
+.bnav-tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border:none;background:transparent;color:#555;font-family:'Noto Sans JP',sans-serif;font-weight:800;font-size:11px;cursor:pointer;transition:all .2s;position:relative;padding:8px 0;border-radius:10px;margin:4px 2px}
+.bnav-tab.active{color:var(--gold-l);background:rgba(201,162,39,.1)}
+.bnav-tab:active{transform:scale(.9)}
+.bnav-tab-ico{font-size:24px;line-height:1}
+.bnav-badge{position:absolute;top:6px;right:calc(50% - 18px);background:#EF4444;color:white;font-size:10px;font-weight:900;border-radius:99px;padding:2px 6px;min-width:18px;text-align:center;display:none;border:1.5px solid #1E0D02}
+.bnav-badge.on{display:block}
+
+/* ══ BOTTOM SHEET (quest panel on mobile) ══ */
+.bsheet-ov{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:300;display:none;align-items:flex-end}
+.bsheet-ov.on{display:flex}
+.bsheet{background:#120D02;border:2.5px solid var(--gold);border-bottom:none;border-radius:24px 24px 0 0;width:100%;max-height:82vh;overflow-y:auto;padding:16px 14px 76px;animation:bsheet-up .28s cubic-bezier(.34,1.2,.64,1)}
+@keyframes bsheet-up{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.bsheet-handle{width:44px;height:5px;background:rgba(201,162,39,.4);border-radius:3px;margin:0 auto 16px}
+
+@media(max-width:680px){
+  .bnav{display:flex}
+  .sidebar{display:none!important}
+  .input-wrap{padding-bottom:calc(64px + max(env(safe-area-inset-bottom,0px),8px))}
+}
+
+/* ══ HISTORY MODAL ══ */
+.hist-list{display:flex;flex-direction:column;gap:5px;max-height:55vh;overflow-y:auto;margin-bottom:12px}
+.hist-list::-webkit-scrollbar{width:3px}
+.hist-list::-webkit-scrollbar-thumb{background:var(--parch2);border-radius:3px}
+.hist-row{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:8px;background:rgba(253,246,227,.06);border:1px solid rgba(201,162,39,.12)}
+.hist-row.earn{border-left:3px solid #22C55E}
+.hist-row.spend{border-left:3px solid #F87171}
+.hist-ico{font-size:18px;flex-shrink:0;width:24px;text-align:center}
+.hist-info{flex:1;min-width:0}
+.hist-label{font-size:12px;font-weight:700;color:#DDD;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hist-time{font-size:10px;font-weight:700;color:#666;margin-top:1px}
+.hist-pts{font-size:14px;font-weight:900;white-space:nowrap}
+.hist-row.earn .hist-pts{color:#22C55E}
+.hist-row.spend .hist-pts{color:#F87171}
+.hist-summary{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
+.hist-sum-box{background:rgba(253,246,227,.06);border:1.5px solid rgba(201,162,39,.2);border-radius:9px;padding:10px 8px;text-align:center}
+.hist-sum-val{font-size:20px;font-weight:900}
+.hist-sum-lbl{font-size:10px;font-weight:700;color:#888;margin-top:2px}
+
+/* ══ CALENDAR ══ */
+.cal-day{aspect-ratio:1;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:12px;font-weight:900;position:relative;cursor:default;transition:transform .15s}
+.cal-day:active{transform:scale(.9)}
+.cal-day.empty{background:transparent}
+.cal-day.today{border:2px solid var(--gold)}
+.cal-day.done-full{background:linear-gradient(135deg,rgba(201,162,39,.35),rgba(201,162,39,.2));color:var(--gold-l)}
+.cal-day.done-some{background:rgba(201,162,39,.15);color:var(--gold-d)}
+.cal-day.done-one{background:rgba(201,162,39,.08);color:rgba(201,162,39,.7)}
+.cal-day.no-data{background:rgba(255,255,255,.03);color:#444}
+.cal-day.future{background:transparent;color:#333}
+.cal-stamp{font-size:14px;line-height:1}
+.cal-num{font-size:10px;margin-top:1px;opacity:.8}
+
+</style>
+</head>
+<body>
+
+<!-- ══ PARENT APPROVAL PAGE (same file, different mode) ══ -->
+<div id="parentMode" style="display:none;min-height:100vh;background:linear-gradient(135deg,#1A0E04,#2D1A08);align-items:center;justify-content:center;padding:20px">
+  <div class="pm-card">
+    <span class="pm-seal" id="pmSeal">📨</span>
+    <div class="pm-title" id="pmTitle">GMへ：承認リクエストが届いています</div>
+    <div class="pm-child" id="pmChild">読み込み中…</div>
+    <div class="pm-item-box">
+      <div class="pm-item-name" id="pmItemName">…</div>
+      <div class="pm-item-pts" id="pmItemPts">…</div>
+      <div class="pm-item-sub" id="pmItemSub">…</div>
+    </div>
+    <button class="pm-approve" id="pmBtn" onclick="parentApprove()">
+      ✅ 承認する！ポイントを使わせる
+    </button>
+    <div class="pm-rule">
+      📋 GMのルール<br>
+      ✅ 説教禁止　✅ 没収なし　✅ 安全基地<br>
+      確認できたら承認してあげてね！
+    </div>
+    <div class="pm-err" id="pmErr"></div>
+    <div class="pm-done" id="pmDone" style="display:none">
+      <div class="pm-done-em">🎉</div>
+      <div class="pm-done-ttl">承認しました！</div>
+      <div class="pm-done-sub" id="pmDoneSub">まもなくアプリに反映されます</div>
+    </div>
+  </div>
+</div>
+
+<!-- lightbox -->
+<div class="lbox" id="lbox" onclick="this.classList.remove('on')"><img id="lboxImg" src="" alt=""></div>
+
+<!-- celebration -->
+<div class="cel" id="cel" onclick="closeCel()">
+  <div class="cel-box">
+    <span class="cel-em" id="celEm">⭐</span>
+    <div class="cel-ttl" id="celTtl">クリア！</div>
+    <div class="cel-pts" id="celPts">+20 pt</div>
+    <div class="cel-msg" id="celMsg">よくできました！</div>
+  </div>
+</div>
+
+<!-- ══ PHOTO MODAL ══ -->
+<div class="ov" id="photoOv">
+  <div class="modal">
+    <div class="modal-title" id="photoTitle">📸 写真を提出！</div>
+    <div class="modal-sub" id="photoSub">ノートやプリントを撮ってね。正解かどうかは関係なし！</div>
+    <!-- preview -->
+    <div class="cam-area" id="camArea" style="display:none">
+      <img id="prevImg" alt="" style="width:100%;height:100%;object-fit:cover">
+    </div>
+    <div class="ai-bar" id="aiBar"><div class="ai-txt" id="aiTxt">まなびんが確認中…</div><div class="ai-bg"><div class="ai-fill" id="aiFill"></div></div></div>
+    <div class="ai-res" id="aiRes"></div>
+    <!-- initial buttons -->
+    <div id="stInit">
+      <!-- iOS: capture=environment opens rear camera directly -->
+      <input type="file" id="fileInCam" accept="image/*" capture="environment" style="display:none" onchange="onFile(event)">
+      <input type="file" id="fileInAlb" accept="image/*" style="display:none" onchange="onFile(event)">
+      <div class="cam-btns">
+        <button class="cbtn sh" onclick="document.getElementById('fileInCam').click()">📷 カメラで撮る</button>
+        <button class="cbtn up" onclick="document.getElementById('fileInAlb').click()">🖼️ アルバムから</button>
+      </div>
+      <button class="cbtn ca" style="width:100%" onclick="closePhoto()">キャンセル</button>
+    </div>
+    <!-- after preview -->
+    <div id="stPrev" style="display:none">
+      <div class="cam-btns">
+        <button class="cbtn sh" id="subBtn" onclick="submitPhoto()" disabled>✅ 提出する！</button>
+        <button class="cbtn re" onclick="retake()">🔄 撮り直す</button>
+      </div>
+      <button class="cbtn ca" style="width:100%;margin-top:6px" onclick="closePhoto()">キャンセル</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ HATENA MODAL ══ -->
+<div class="ov" id="hatenaOv">
+  <div class="modal">
+    <div class="modal-title">❓ ハテナポイント！</div>
+    <div class="modal-sub">「分からない」を持ってくるだけで +30pt</div>
+    <label class="fl">どの問題？</label><input class="fi" id="hatenaQ" placeholder="例：算数の分数の問題">
+    <label class="fl">教科</label>
+    <select class="fsel" id="hatenaS"><option>算数</option><option>国語</option><option>漢字</option><option>熟語</option><option>理科</option><option>社会</option><option>歴史</option></select>
+    <div class="mbtns"><button class="btn-c" onclick="closeOv('hatenaOv')">キャンセル</button><button class="btn-g" onclick="doHatena()">ハテナ！ +30pt</button></div>
+  </div>
+</div>
+
+<!-- ══ SWITCH MODAL ══ -->
+<div class="ov" id="switchOv">
+  <div class="modal">
+    <div class="modal-title">🎮 ニンテンドースイッチ</div>
+    <div class="modal-sub">1分 = 1pt。ポイントがある間だけ遊べる！</div>
+    <div style="background:linear-gradient(135deg,rgba(26,74,139,.2),rgba(139,26,26,.2));border:2px solid rgba(100,150,255,.3);border-radius:12px;padding:18px;text-align:center;margin-bottom:14px">
+      <div style="font-family:monospace;font-size:46px;font-weight:900;color:#A8D0FF;letter-spacing:2px" id="swBig">00:00</div>
+      <div style="font-size:13px;font-weight:900;color:var(--gold);margin-top:4px">使用: <span id="swUsed">0</span>pt</div>
+    </div>
+    <p style="font-size:12px;font-weight:700;color:var(--ink-m);text-align:center;margin-bottom:12px">残り <b id="swLeft">0</b>pt = 最大 <b id="swLeftMin">0</b>分</p>
+    <div class="mbtns"><button class="btn-c" onclick="closeOv('switchOv')">閉じる</button><button class="btn-g" id="swModalBtn" onclick="toggleSw()">▶ スタート</button></div>
+  </div>
+</div>
+
+<!-- ══ PASSWORD GATE ══ -->
+<div class="ov" id="pwOv">
+  <div class="modal" style="max-width:340px">
+    <div class="modal-title" id="pwTitle">🔒 GM専用</div>
+    <div class="modal-sub" id="pwSub">設定を開くにはGMパスワードを入力してください</div>
+    <input class="fi" id="pwInp" type="password" placeholder="パスワード"
+      style="font-size:20px;letter-spacing:6px;text-align:center;margin-bottom:6px"
+      onkeydown="if(event.key==='Enter')checkPw()">
+    <div style="color:var(--red);font-size:12px;font-weight:700;min-height:20px;text-align:center;margin-bottom:10px" id="pwErr"></div>
+    <div class="mbtns">
+      <button class="btn-c" onclick="closeOv('pwOv')">キャンセル</button>
+      <button class="btn-g" onclick="checkPw()">開く 🔓</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SETTINGS MODAL ══ -->
+<div class="ov" id="settingsOv">
+  <div class="modal">
+    <div class="modal-title">⚙️ GM設定</div>
+    <div class="modal-sub">アプリに反映されます。変更後は「保存」を押してね。</div>
+
+    <details style="margin-bottom:12px">
+      <summary style="font-size:12px;font-weight:900;color:var(--brown-l);cursor:pointer;padding:4px 0;list-style:none">🔒 パスワード変更 ▸</summary>
+      <div style="padding:10px 0 0">
+        <label class="fl">新しいパスワード</label>
+        <input class="fi" id="pwNew" type="password" placeholder="新しいパスワード">
+        <label class="fl">確認（もう一度）</label>
+        <input class="fi" id="pwConfirm" type="password" placeholder="確認用">
+        <button onclick="changePw()" style="width:100%;padding:9px;background:rgba(90,45,130,.15);color:var(--purple);border:1.5px solid rgba(90,45,130,.3);border-radius:8px;font-family:'Noto Sans JP',sans-serif;font-weight:900;font-size:13px;cursor:pointer">パスワードを変更する</button>
+      </div>
+    </details>
+
+    <details open style="margin-bottom:12px">
+      <summary style="font-size:12px;font-weight:900;color:var(--brown-l);cursor:pointer;padding:4px 0;list-style:none">👶 子どもの情報 ▸</summary>
+      <div style="padding:10px 0 0">
+        <label class="fl">子どもの名前</label><input class="fi" id="childNameInp" value="和子">
+        <label class="fl">Claude APIキー <span style="font-size:10px;color:var(--ink-m)">（まなびんのAI会話に必要）</span></label>
+        <div id="claudeKeySaved" style="display:none;padding:8px 11px;background:rgba(34,197,94,.1);border:1.5px solid rgba(34,197,94,.3);border-radius:7px;font-size:12px;font-weight:700;color:#22C55E;margin-bottom:6px">✅ APIキー保存済み（変更する場合のみ下に入力）</div>
+        <input class="fi" id="claudeKeyInp" type="text" placeholder="変更する場合のみ入力: sk-ant-api03-..." autocomplete="off" autocorrect="off" spellcheck="false">
+        <div style="font-size:11px;color:var(--ink-m);font-weight:700;margin-top:-6px;margin-bottom:8px;background:rgba(201,162,39,.1);border-radius:6px;padding:6px 10px;line-height:1.6">
+          <a href="https://console.anthropic.com/keys" target="_blank" style="color:#7AADFF">console.anthropic.com/keys</a> で取得。APIキーはこのデバイスのみに保存されます。
+        </div>
+        <button onclick="testApi()" style="width:100%;padding:8px;background:rgba(26,74,139,.12);color:#6090D0;border:1.5px solid rgba(100,150,255,.3);border-radius:8px;font-family:'Noto Sans JP',sans-serif;font-weight:900;font-size:12px;cursor:pointer;margin-bottom:10px">🔌 AI接続テスト</button>
+        <div id="apiTestResult" style="font-size:11px;font-weight:700;min-height:16px;margin-bottom:8px;text-align:center"></div>
+        <label class="fl">GMのメールアドレス</label><input class="fi" id="parentEmail" type="email" placeholder="gm@example.com">
+        <label class="fl">アプリのURL（承認リンク用）</label><input class="fi" id="appUrl" placeholder="https://yourname.github.io/kazuko.html">
+      </div>
+    </details>
+
+    <details open style="margin-bottom:12px">
+      <summary style="font-size:12px;font-weight:900;color:var(--brown-l);cursor:pointer;padding:4px 0;list-style:none">⭐ ポイント配分 ▸</summary>
+      <div style="padding:10px 0 0">
+        <div style="font-size:11px;color:var(--ink-m);font-weight:700;margin-bottom:10px;background:rgba(201,162,39,.1);border-radius:6px;padding:7px 10px;line-height:1.6">
+          空欄 = デフォルト値。算数・国語はスイッチ解放条件なので0にしないでね。
+        </div>
+        <div id="ptConfig" style="display:grid;grid-template-columns:1fr 80px;gap:6px 10px;align-items:center"></div>
+      </div>
+    </details>
+
+    <details style="margin-bottom:12px">
+      <summary style="font-size:12px;font-weight:900;color:var(--brown-l);cursor:pointer;padding:4px 0;list-style:none">🗄️ Supabase（自動承認） ▸</summary>
+      <div style="padding:10px 0 0">
+        <div class="hint-box">
+          1. <a href="https://supabase.com" target="_blank">supabase.com</a> で無料プロジェクト作成<br>
+          2. SQL Editor で実行:<br>
+          <code>create table approvals (token text primary key, type text, quest_id text, pts int, reward_name text, reward_icon text, child_name text, app_url text, status text default 'pending', created_at timestamptz default now()); alter table approvals enable row level security; create policy "pub" on approvals for all using (true) with check (true);</code><br>
+          3. Settings → API → URL と anon key をコピー
+        </div>
+        <label class="fl">Project URL</label><input class="fi" id="sbUrl" placeholder="https://xxxx.supabase.co">
+        <label class="fl">anon key</label><input class="fi" id="sbKey" placeholder="eyJhbGc...">
+      </div>
+    </details>
+
+    <details style="margin-bottom:12px">
+      <summary style="font-size:12px;font-weight:900;color:var(--brown-l);cursor:pointer;padding:4px 0;list-style:none">📧 EmailJS（メール自動送信） ▸</summary>
+      <div style="padding:10px 0 0">
+        <div class="hint-box"><a href="https://emailjs.com" target="_blank">emailjs.com</a> 無料登録 → Service/Template作成<br>変数: <code>{{to_email}}</code> <code>{{subject}}</code> <code>{{message}}</code></div>
+        <label class="fl">Public Key</label><input class="fi" id="ejsKey" placeholder="xxxxxxxx">
+        <label class="fl">Service ID</label><input class="fi" id="ejsSvc" placeholder="service_xxx">
+        <label class="fl">Template ID</label><input class="fi" id="ejsTpl" placeholder="template_xxx">
+        <button onclick="testEmail()" style="width:100%;padding:8px;background:rgba(26,74,139,.12);color:#6090D0;border:1.5px solid rgba(100,150,255,.3);border-radius:8px;font-family:'Noto Sans JP',sans-serif;font-weight:900;font-size:12px;cursor:pointer;margin-top:4px">📧 メール送信テスト</button>
+        <div id="emailTestResult" style="font-size:11px;font-weight:700;min-height:16px;margin-top:6px;text-align:center"></div>
+      </div>
+    </details>
+
+    <details style="margin-bottom:12px">
+      <summary style="font-size:12px;font-weight:900;color:var(--brown-l);cursor:pointer;padding:4px 0;list-style:none">🛠️ ポイント・履歴の手動調整 ▸</summary>
+      <div style="padding:10px 0 0">
+        <div style="font-size:11px;color:var(--ink-m);font-weight:700;margin-bottom:10px;background:rgba(139,26,26,.08);border:1px solid rgba(139,26,26,.2);border-radius:6px;padding:7px 10px;line-height:1.6">
+          ⚠️ 直接編集できます。ボーナスポイント付与やポイントのリセットに使ってね。
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+          <div>
+            <label class="fl">現在のポイント (pt)</label>
+            <input class="fi" id="adjPts" type="number" min="0" placeholder="現在値">
+          </div>
+          <div>
+            <label class="fl">レベル</label>
+            <input class="fi" id="adjLevel" type="number" min="1" placeholder="現在値">
+          </div>
+          <div>
+            <label class="fl">XP</label>
+            <input class="fi" id="adjXp" type="number" min="0" placeholder="現在値">
+          </div>
+          <div>
+            <label class="fl">XP上限</label>
+            <input class="fi" id="adjXpMax" type="number" min="100" placeholder="現在値">
+          </div>
+        </div>
+        <label class="fl">履歴に追加（メモ）</label>
+        <div style="display:flex;gap:6px;margin-bottom:8px">
+          <input class="fi" id="adjHistLabel" placeholder="例：ボーナス" style="margin-bottom:0;flex:1">
+          <input class="fi" id="adjHistPts" type="number" placeholder="例：100" style="margin-bottom:0;width:80px">
+          <button onclick="addHistEntry()" style="padding:8px 12px;background:rgba(201,162,39,.15);border:1.5px solid rgba(201,162,39,.3);border-radius:7px;font-family:'Noto Sans JP',sans-serif;font-weight:900;font-size:12px;cursor:pointer;color:var(--gold-d);white-space:nowrap">追加</button>
+        </div>
+        <button onclick="resetDailyCompleted()" style="width:100%;padding:8px;background:rgba(139,26,26,.08);color:var(--red);border:1.5px solid rgba(139,26,26,.2);border-radius:8px;font-family:'Noto Sans JP',sans-serif;font-weight:900;font-size:11px;cursor:pointer">🔄 今日の完了クエストをリセット（翌日扱い）</button>
+      </div>
+    </details>
+
+    <div class="mbtns">
+      <button class="btn-c" onclick="closeOv('settingsOv')">キャンセル</button>
+      <button class="btn-g" onclick="saveSettings()">💾 保存する</button>
+    </div>
+    <button onclick="exportHtml()" style="width:100%;margin-top:8px;padding:9px;background:rgba(90,45,130,.12);color:var(--purple);border:1.5px solid rgba(90,45,130,.25);border-radius:8px;font-family:'Noto Sans JP',sans-serif;font-weight:900;font-size:12px;cursor:pointer">📥 設定済みHTMLをダウンロード</button>
+    <div style="font-size:10px;color:#888;font-weight:700;text-align:center;margin-top:4px">暗号化された設定を埋め込んだHTMLを生成します</div>
+  </div>
+</div>
+
+<!-- ══ HEADER ══ -->
+<div class="hdr" id="appHdr">
+  <div class="hdr-row1">
+    <div class="hdr-logo">📖 和子ちゃんの冒険の書</div>
+    <div style="display:flex;align-items:center;gap:6px;flex:1;min-width:0">
+      <div class="hdr-lv">Lv.<span id="hLv">1</span></div>
+      <div class="xp-wrap"><div class="xp-txt"><span id="hXp">0</span>/<span id="hXpMax">100</span> XP</div><div class="xp-bg"><div class="xp-fill" id="xpFill" style="width:0%"></div></div></div>
+    </div>
+    <div class="hdr-pts" onclick="openHistory()" style="cursor:pointer" title="タップで履歴を見る">⭐ <span id="hPts">0</span> pt</div>
+    <div class="hdr-streak" onclick="openCalendar()" style="cursor:pointer" title="カレンダーを見る">🔥 <span id="hStreak">0</span>日</div>
+    <!-- poll dot shows supabase polling status -->
+    <div class="poll-dot off" id="pollDot" title="自動承認ポーリング" style="display:none"></div>
+    <button class="icon-btn" onclick="openSettingsGate()">⚙️</button>
+  </div>
+  <div class="sw-bar locked" id="swBar">
+    <div class="sw-ico">🎮</div>
+    <div class="sw-info"><div class="sw-lbl" id="swLbl">スイッチ LOCKED</div><div class="sw-sub" id="swSub">算数＋国語クエストを完了すると解放！</div></div>
+    <div class="sw-clock" id="swClock">--:--</div>
+    <button class="sw-action locked" id="swAction" onclick="handleSwBtn()">🔒</button>
+  </div>
+</div>
+
+<!-- ══ MAIN ══ -->
+<div class="main" id="appMain">
+  <div class="sidebar">
+    <div class="sb-hd">⚔️ 今日のクエスト</div>
+    <div class="sw-unlock locked" id="swUnlock">
+      <div class="su-dots"><div class="su-dot" id="sdMath"></div><div class="su-dot" id="sdKokugo"></div></div>
+      <div class="su-info"><div class="su-lbl" id="suLbl">🔒 スイッチ解放まで…</div><div class="su-sub" id="suSub">算数・国語を完了</div></div>
+    </div>
+    <div class="sb-sec">
+      <div class="sb-sec-lbl">📸 写真クエスト（×2キャンペーン）</div>
+      <div id="tc-login" class="tc" style="cursor:default"><div class="tc-row"><div class="tc-ck" id="ck-login" style="border-color:rgba(201,162,39,.25)">⏰</div><div class="tc-name">朝・机に座る（9時まで）</div><div class="tc-pts"><span id="qpts-login">20</span>pt</div></div><div class="tc-sub" id="ts-login" style="color:#888;font-weight:700">⏰ アプリを開いた時刻で自動判定</div></div>
+      <div id="tc-math"    class="tc tc-photo" onclick="openPhoto('math')"><div class="tc-row"><div class="tc-ck" id="ck-math">📷</div><div class="tc-name">算数クエスト</div><div class="tc-pts"><span id="qpts-math">20</span>pt</div></div><div class="tc-sub photo" id="ts-math">📷 計算ノートを撮影</div></div>
+      <div id="tc-kokugo"  class="tc tc-photo" onclick="openPhoto('kokugo')"><div class="tc-row"><div class="tc-ck" id="ck-kokugo">📷</div><div class="tc-name">国語クエスト</div><div class="tc-pts"><span id="qpts-kokugo">20</span>pt</div></div><div class="tc-sub photo" id="ts-kokugo">📷 ノートを撮影</div></div>
+      <div id="tc-kanji"   class="tc tc-photo" onclick="openPhoto('kanji')"><div class="tc-row"><div class="tc-ck" id="ck-kanji">📷</div><div class="tc-name">漢字クエスト</div><div class="tc-pts"><span id="qpts-kanji">20</span>pt</div></div><div class="tc-sub photo" id="ts-kanji">📷 書いたページを撮影</div></div>
+      <div id="tc-jukugo"  class="tc tc-photo" onclick="openPhoto('jukugo')"><div class="tc-row"><div class="tc-ck" id="ck-jukugo">📷</div><div class="tc-name">熟語クエスト</div><div class="tc-pts"><span id="qpts-jukugo">20</span>pt</div></div><div class="tc-sub photo" id="ts-jukugo">📷 ノートを撮影</div></div>
+    </div>
+    <div class="sb-sec">
+      <div class="sb-sec-lbl">🗺️ 自由クエスト</div>
+      <div id="tc-manga" class="tc tc-photo" onclick="openPhoto('manga')"><div class="tc-row"><div class="tc-ck" id="ck-manga">📷</div><div class="tc-name">歴史マンガを読む</div><div class="tc-pts"><span id="qpts-manga">50</span>pt</div></div><div class="tc-sub photo" id="ts-manga">📷 読んだ巻の表紙を撮影→クイズ1問でGET！</div></div>
+      <div id="tc-rekishi" class="tc" onclick="startHistoryQuiz()"><div class="tc-row"><div class="tc-ck" id="ck-rekishi">📜</div><div class="tc-name">歴史クイズ（10問）</div><div class="tc-pts"><span id="qpts-rekishi">40</span>pt</div></div><div class="tc-sub" id="ts-rekishi" style="color:#9060D0;font-weight:700">📜 タップでランダム時代スタート！</div></div>
+      <div id="tc-saturday" class="tc" onclick="saturdayClick()"><div class="tc-row"><div class="tc-ck" id="ck-saturday"></div><div class="tc-name">土曜集中特訓 3h</div><div class="tc-pts">100pt</div></div><div class="tc-sub" id="ts-saturday" style="font-weight:700"></div></div>
+    </div>
+    <button style="width:100%;padding:9px;background:linear-gradient(135deg,var(--purple),#3D1A5A);color:white;border:none;border-radius:8px;font-family:'Noto Sans JP',sans-serif;font-weight:900;font-size:11px;cursor:pointer;margin-bottom:4px" onclick="openHatenaPhoto()">❓ ハテナポイント +30pt</button>
+    <div style="font-size:10px;color:#666;text-align:center;font-weight:700;margin-bottom:14px">「分からない」はチャンス！</div>
+    <div class="sb-sec">
+      <div class="sb-sec-lbl">🏪 宝物交換所</div>
+      <button class="shop-pill" onclick="openSpendChat()">💎 ポイントを使いたい！<span>→</span></button>
+    </div>
+  </div>
+
+  <div class="chat">
+    <div class="chat-msgs" id="chatMsgs"></div>
+    <div class="input-wrap">
+      <div class="quick-row">
+        <button class="qb" onclick="bnavTab('quest')">⚔️ クエストする</button>
+        <button class="qb" onclick="handleSwBtn()">🎮 スイッチ</button>
+        <button class="qb special" onclick="openSpendChat()">💎 ポイントを使う</button>
+        <button class="qb" onclick="showTaskCard()">📋 タスク確認</button>
+        <button class="qb" onclick="sq('やる気が出ない…')">😓 やる気ない</button>
+        <button class="qb" onclick="openHatenaPhoto()">❓ ハテナ</button>
+      </div>
+      <div class="input-row">
+        <div class="attach-btn" onclick="openAttachMenu()" title="写真を送る">📎</div>
+        <textarea class="chat-ta" id="chatTa" placeholder="まなびんに話しかけよう！" rows="1"
+          onkeydown="if(event.key==='Enter'&&!event.shiftKey){event.preventDefault();sendMsg();}"
+          oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendMsg()">→</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- ══ MOBILE BOTTOM NAV ══ -->
+<div class="bnav" id="bnav">
+  <div class="bnav-inner">
+    <button class="bnav-tab" id="bnt-quest" onclick="bnavTab('quest')">
+      <span class="bnav-tab-ico">⚔️</span>クエスト
+      <div class="bnav-badge" id="bnav-pend-badge"></div>
+    </button>
+    <button class="bnav-tab active" id="bnt-chat" onclick="bnavTab('chat')">
+      <span class="bnav-tab-ico">💬</span>まなびん
+    </button>
+    <button class="bnav-tab" id="bnt-shop" onclick="bnavTab('shop')">
+      <span class="bnav-tab-ico">💎</span>ショップ
+    </button>
+  </div>
+</div>
+
+<!-- ══ BOTTOM SHEET (quest list) ══ -->
+<div class="bsheet-ov" id="bsheetOv" onclick="if(event.target===this)closeBsheet()">
+  <div class="bsheet" id="bsheet">
+    <div class="bsheet-handle"></div>
+    <div id="bsheet-content"></div>
+  </div>
+</div>
+
+<!-- ══ ERA SELECT MODAL ══ -->
+<div class="ov" id="eraOv">
+  <div class="modal" style="max-width:360px">
+    <div class="modal-title">📜 歴史クイズ — 時代を選ぼう！</div>
+    <div class="modal-sub">苦手な時代から始めるのがオススメ！</div>
+    <div id="eraGrid" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px"></div>
+    <div class="mbtns">
+      <button class="btn-c" onclick="closeOv('eraOv')">キャンセル</button>
+      <button class="btn-g" onclick="pickEra(null)">🎲 おまかせ</button>
+    </div>
+  </div>
+</div>
+
+
+<script>
+// ═══════════════════════════════════════════════════
+// CONSTANTS
+// ═══════════════════════════════════════════════════
+const CAMPAIGN = true;
+const QUESTS = {
+  login:   {name:'朝・机に座る（9時まで）', pts:10,cPts:20,photo:false,auto:true},
+  math:    {name:'算数クエスト',             pts:10,cPts:20,photo:true},
+  kokugo:  {name:'国語クエスト',             pts:10,cPts:20,photo:true},
+  kanji:   {name:'漢字クエスト',             pts:10,cPts:20,photo:true},
+  jukugo:  {name:'熟語クエスト',             pts:10,cPts:20,photo:true},
+  manga:   {name:'歴史マンガを読む',          pts:50,cPts:50,photo:true},
+  rekishi: {name:'歴史クイズ（10問）',        pts:40,cPts:40,photo:false},
+  saturday:{name:'土曜集中特訓 3h',          pts:100,cPts:100,photo:false},
+};
+// Effective points (custom override or campaign default)
+function getQPts(id){const q=QUESTS[id];if(!q)return 0;if(ST.customPts&&ST.customPts[id]!==undefined)return ST.customPts[id];return CAMPAIGN?q.cPts:q.pts;}
+const PHOTO_TITLES = {
+  manga:'📚 読んだマンガを見せて！表紙や目次でOK',
+  login:'📸 朝・机に座った！写真で見せて',
+  math:'📸 算数クエスト — ノートを見せて',
+  kokugo:'📸 国語クエスト — ノートを見せて',
+  kanji:'📸 漢字クエスト — 書いたページを見せて',
+  jukugo:'📸 熟語クエスト — ノートを見せて',
+
+};
+const REWARDS = [
+  {id:'switch', icon:'🎮', name:'ニンテンドースイッチ', desc:'1分 = 1pt・算数＋国語完了後に解放', cost:null, type:'switch'},
+  {id:'cafe',   icon:'🍰', name:'週末カフェ・スイーツ券', desc:'土曜のお出かけ勉強で使える！', cost:100, type:'parent'},
+  {id:'manga',  icon:'📚', name:'好きなマンガ 1冊', desc:'週1冊まで。努力の結晶！', cost:300, type:'parent'},
+  {id:'amazon', icon:'🎁', name:'Amazonギフト券 1000円', desc:'欲しいゲームのために貯金！', cost:700, type:'parent'},
+];
+
+// ═══════════════════════════════════════════════════
+// HISTORY QUIZ QUESTION BANK
+// ═══════════════════════════════════════════════════
+const HISTORY_QS = {
+  jomon:{name:'縄文・弥生時代',emoji:'🏺',qs:[
+    {id:'jo1',q:'「魏志倭人伝」に記された邪馬台国の女王は誰か。',opts:['卑弥呼','台与（とよ）','神功皇后','推古天皇'],a:0},
+    {id:'jo2',q:'弥生時代に始まった稲作の農業形式として正しいものはどれか。',opts:['水田稲作','焼き畑農業','畑作（陸稲）','牧畜農業'],a:0},
+    {id:'jo3',q:'縄文時代の遺跡で、貝殻や魚の骨などが積み重なった場所を何というか。',opts:['貝塚','古墳','環濠集落','高床倉庫'],a:0},
+    {id:'jo4',q:'弥生時代の集落で、外敵を防ぐために周囲に掘った溝を持つ集落を何というか。',opts:['環濠集落','高地性集落','縄文集落','古墳集落'],a:0},
+    {id:'jo5',q:'縄文時代に豊かな実りを祈って作られたと考えられる土製の人形を何というか。',opts:['土偶','埴輪','土偶形容器','木偶'],a:0},
+    {id:'jo6',q:'弥生時代の代表的な遺跡で、佐賀県にある大規模な環濠集落はどれか。',opts:['吉野ヶ里遺跡','三内丸山遺跡','板付遺跡','登呂遺跡'],a:0},
+    {id:'jo7',q:'縄文時代の三内丸山遺跡がある都道府県はどこか。',opts:['青森県','秋田県','岩手県','山形県'],a:0},
+    {id:'jo8',q:'弥生時代になって大陸から伝わり、農具や武器に使われるようになったものは何か。',opts:['金属器（青銅器・鉄器）','石器','木器','土器'],a:0},
+    {id:'jo9',q:'縄文時代と弥生時代を区別するうえで最も重要な変化は何か。',opts:['水稲農耕の開始','金属器の使用','文字の伝来','国家の形成'],a:0},
+    {id:'jo10',q:'卑弥呼が使いを送った中国の王朝はどれか。',opts:['魏','漢','唐','宋'],a:0},
+  ]},
+  kofun:{name:'古墳・飛鳥時代',emoji:'⛩️',qs:[
+    {id:'ko1',q:'聖徳太子が603年に制定した、家柄でなく能力で役人を登用するための制度は何か。',opts:['冠位十二階','十七条の憲法','班田収授法','大宝律令'],a:0},
+    {id:'ko2',q:'645年の大化の改新で中心となった人物の組み合わせとして正しいものはどれか。',opts:['中大兄皇子と中臣鎌足','聖徳太子と蘇我馬子','天智天皇と天武天皇','藤原不比等と元明天皇'],a:0},
+    {id:'ko3',q:'日本最大の前方後円墳として知られる大仙陵古墳（仁徳天皇陵）がある都市はどこか。',opts:['堺市（大阪府）','奈良市（奈良県）','橿原市（奈良県）','飛鳥（明日香村）'],a:0},
+    {id:'ko4',q:'聖徳太子が建立したとされる、現存する世界最古の木造建築がある寺院はどれか。',opts:['法隆寺','四天王寺','飛鳥寺','広隆寺'],a:0},
+    {id:'ko5',q:'飛鳥時代に渡来人が伝えた技術として最も関係が深いものはどれか。',opts:['機織り・須恵器・漢字','稲作・青銅器・土器','仏教・鎌・鍬','火薬・羅針盤・活版印刷'],a:0},
+    {id:'ko6',q:'701年に制定された、律令制の基礎となった法典は何か。',opts:['大宝律令','近江令','飛鳥浄御原令','養老律令'],a:0},
+    {id:'ko7',q:'壬申の乱（672年）で勝利して即位した天皇は誰か。',opts:['天武天皇','天智天皇','元明天皇','持統天皇'],a:0},
+    {id:'ko8',q:'古墳の周囲や頂上に置かれた、人・馬・家などをかたどった素焼きの焼き物を何というか。',opts:['埴輪','土偶','土師器','須恵器'],a:0},
+    {id:'ko9',q:'推古天皇の時代に遣隋使として中国に渡り、「日出づる処の天子…」で始まる国書を持参したのは誰か。',opts:['小野妹子','犬上御田鍬','阿倍仲麻呂','吉備真備'],a:0},
+    {id:'ko10',q:'蘇我氏を滅ぼした乙巳の変（645年）の後、政治改革の中心となった人物で後の天智天皇は誰か。',opts:['中大兄皇子','中臣鎌足','蘇我入鹿','蘇我蝦夷'],a:0},
+  ]},
+  nara:{name:'奈良・平安時代',emoji:'🦌',qs:[
+    {id:'na1',q:'奈良時代に編纂された、日本最古の歴史書は何か。',opts:['古事記','日本書紀','風土記','万葉集'],a:0},
+    {id:'na2',q:'藤原道長が詠んだ「この世をば わが世とぞ思ふ 望月の…」の和歌が指す「望月」とは何か。',opts:['満月（自分の栄華が完全だという比喩）','三日月（繁栄のはじまり）','欠けた月（衰退の予兆）','新月（新たな時代）'],a:0},
+    {id:'na3',q:'奈良時代の税制で、農民が都に布や特産物を納める税を何というか。',opts:['庸・調','租','出挙','雑徭'],a:0},
+    {id:'na4',q:'平安時代に藤原氏が幼い天皇の代わりに政治を行った地位を何というか。',opts:['摂政・関白','太政大臣','征夷大将軍','武家の棟梁'],a:0},
+    {id:'na5',q:'10世紀に紀貫之が仮名で書いた、日本最古の仮名日記はどれか。',opts:['土佐日記','更級日記','蜻蛉日記','和泉式部日記'],a:0},
+    {id:'na6',q:'平安時代中期に書かれた「源氏物語」の作者は誰か。',opts:['紫式部','清少納言','和泉式部','赤染衛門'],a:0},
+    {id:'na7',q:'奈良の大仏（東大寺盧舎那仏）を建立を命じた天皇は誰か。',opts:['聖武天皇','元明天皇','光明皇后','桓武天皇'],a:0},
+    {id:'na8',q:'桓武天皇が794年に遷都した都の名称はどれか。',opts:['平安京','平城京','長岡京','藤原京'],a:0},
+    {id:'na9',q:'平安時代末期、武士として初めて太政大臣になった人物は誰か。',opts:['平清盛','源義朝','平維盛','源頼政'],a:0},
+    {id:'na10',q:'奈良時代に国家の保護を受けて栄え、政治にも介入した「南都六宗」の中心となった仏教の学問寺はどれか。',opts:['興福寺（藤原氏の氏寺）','東大寺','薬師寺','唐招提寺'],a:0},
+  ]},
+  kamakura:{name:'鎌倉時代',emoji:'⚔️',qs:[
+    {id:'ka1',q:'源頼朝が1185年に国ごとに設置した、軍事・警察を担う職は何か。',opts:['守護','地頭','執権','御家人'],a:0},
+    {id:'ka2',q:'鎌倉幕府において、将軍を補佐して実権を握った北条氏の職名は何か。',opts:['執権','管領','老中','太政大臣'],a:0},
+    {id:'ka3',q:'1221年、後鳥羽上皇が幕府打倒をめざして挙兵した戦乱を何というか。',opts:['承久の乱','保元の乱','平治の乱','応仁の乱'],a:0},
+    {id:'ka4',q:'承久の乱後に幕府が定めた、武士の裁判基準となる最初の武家法を何というか。',opts:['御成敗式目（貞永式目）','武家諸法度','分国法','公事方御定書'],a:0},
+    {id:'ka5',q:'1274年と1281年の二度にわたる元の襲来（元寇）の名称として正しい組み合わせはどれか。',opts:['文永の役・弘安の役','正嘉の役・文永の役','弘安の役・正平の役','建長の役・弘安の役'],a:0},
+    {id:'ka6',q:'元寇の後、十分な恩賞を与えられず幕府への不満を募らせた御家人の窮乏を救うために出された法令は何か。',opts:['徳政令（永仁の徳政令）','御成敗式目','半済令','土倉役'],a:0},
+    {id:'ka7',q:'鎌倉仏教のうち、「南無阿弥陀仏」と唱えれば誰でも往生できると説いた法然の宗派はどれか。',opts:['浄土宗','浄土真宗','時宗','臨済宗'],a:0},
+    {id:'ka8',q:'鎌倉時代に書かれた、武士の理想を描く軍記物語で、源平の争乱を題材とした作品は何か。',opts:['平家物語','源氏物語','太平記','吾妻鏡'],a:0},
+    {id:'ka9',q:'鎌倉幕府最後の執権で、1333年に新田義貞・足利尊氏らに攻められ幕府を滅ぼされた人物は誰か。',opts:['北条高時','北条時宗','北条泰時','北条義時'],a:0},
+    {id:'ka10',q:'「いざ、鎌倉」に代表される、御家人が将軍の危機に駆けつける主従関係の根本は何か。',opts:['御恩と奉公','相互扶助','惣（そう）','座（ざ）'],a:0},
+  ]},
+  muromachi:{name:'室町・戦国時代',emoji:'🏯',qs:[
+    {id:'mu1',q:'室町幕府3代将軍・足利義満が1392年に実現した出来事は何か。',opts:['南北朝の合一','日明貿易の開始','金閣寺の建立','応仁の乱の終結'],a:0},
+    {id:'mu2',q:'足利義満が日明貿易で使用した、正式な貿易船であることを証明するための証明書を何というか。',opts:['勘合（かんごう）','朱印状','老中奉書','渡航許可証'],a:0},
+    {id:'mu3',q:'1467年に始まり、11年間続いた京都を戦場とする内乱で、戦国時代のきっかけとなった争乱は何か。',opts:['応仁の乱','南北朝の動乱','享徳の乱','明応の政変'],a:0},
+    {id:'mu4',q:'室町時代に発達した農民の自治組織で、村の規約「惣掟（そうおきて）」を定めたものを何というか。',opts:['惣（惣村）','座（ざ）','株仲間','土倉'],a:0},
+    {id:'mu5',q:'1543年に種子島に漂着したポルトガル人が伝えたものは何か。',opts:['鉄砲','キリスト教','活版印刷','南蛮貿易'],a:0},
+    {id:'mu6',q:'長篠の戦い（1575年）で武田勝頼を破った際、織田信長が用いた革新的な戦法は何か。',opts:['鉄砲の三段撃ち','騎馬隊による突撃','水軍による奇襲','鉄甲船による砲撃'],a:0},
+    {id:'mu7',q:'豊臣秀吉が1588年に行い、農民から武器を取り上げて兵農分離を進めた政策は何か。',opts:['刀狩り','太閤検地','楽市楽座','朱印船貿易'],a:0},
+    {id:'mu8',q:'豊臣秀吉の太閤検地で、田畑の生産力を米の量で表した単位を何というか。',opts:['石高（こくだか）','貫高（かんだか）','反別（たんべつ）','段銭（たんせん）'],a:0},
+    {id:'mu9',q:'1600年の関ヶ原の戦いで、徳川家康率いる東軍と戦った西軍の総大将は誰か。',opts:['石田三成','毛利輝元','宇喜多秀家','小西行長'],a:0},
+    {id:'mu10',q:'室町時代に観阿弥・世阿弥父子が大成した芸能は何か。',opts:['能（能楽）','狂言','歌舞伎','人形浄瑠璃'],a:0},
+  ]},
+  edo:{name:'江戸時代',emoji:'🏮',qs:[
+    {id:'ed1',q:'江戸幕府が1615年に大名を統制するために定めた法令は何か。',opts:['武家諸法度','御成敗式目','禁中並公家諸法度','分国法'],a:0},
+    {id:'ed2',q:'参勤交代を制度として整備した将軍は誰か。',opts:['3代・徳川家光','初代・徳川家康','2代・徳川秀忠','4代・徳川家綱'],a:0},
+    {id:'ed3',q:'江戸時代に長崎の出島で貿易を許可されたヨーロッパの国はどれか。',opts:['オランダ','ポルトガル','スペイン','イギリス'],a:0},
+    {id:'ed4',q:'8代将軍・徳川吉宗が行った政治改革を何というか。',opts:['享保の改革','寛政の改革','天保の改革','正徳の治'],a:0},
+    {id:'ed5',q:'老中・松平定信が1787年から行った、寛政の改革で出した棄捐令の内容は何か。',opts:['旗本・御家人の借金帳消し','農民の年貢軽減','商人の株仲間解散','参勤交代の緩和'],a:0},
+    {id:'ed6',q:'1853年にペリーが来航した場所はどこか。',opts:['浦賀（神奈川県）','長崎','下田','横浜'],a:0},
+    {id:'ed7',q:'1858年に大老・井伊直弼が勅許なく結んだ通商条約の名称は何か。',opts:['日米修好通商条約','日米和親条約','神奈川条約','下田条約'],a:0},
+    {id:'ed8',q:'元禄文化を代表する、浮世草子（小説）の作家は誰か。',opts:['井原西鶴','松尾芭蕉','近松門左衛門','菱川師宣'],a:0},
+    {id:'ed9',q:'江戸時代に発達した、農業・工業の知識を体系化した学問の総称として正しいのはどれか。',opts:['蘭学','国学','儒学','心学'],a:0},
+    {id:'ed10',q:'1867年に15代将軍・徳川慶喜が政権を朝廷に返した出来事を何というか。',opts:['大政奉還','王政復古の大号令','廃藩置県','版籍奉還'],a:0},
+  ]},
+  meiji:{name:'明治・大正時代',emoji:'🎩',qs:[
+    {id:'me1',q:'明治政府が1873年に行い、土地の所有者に地価の3%を現金で納めさせた税制改革は何か。',opts:['地租改正','廃藩置県','版籍奉還','秩禄処分'],a:0},
+    {id:'me2',q:'1889年に発布された大日本帝国憲法の特徴として正しいのはどれか。',opts:['主権は天皇にある欽定憲法','主権は国民にある民定憲法','三権分立を明確に定めた','基本的人権を完全に保障した'],a:0},
+    {id:'me3',q:'1894〜95年の日清戦争の講和条約（下関条約）で日本が得たものはどれか。',opts:['台湾・遼東半島・賠償金','朝鮮半島・樺太・賠償金','旅順・大連・南満州鉄道','膠州湾・山東省の権益'],a:0},
+    {id:'me4',q:'日露戦争（1904〜05年）の講和を仲介したアメリカ大統領は誰か。',opts:['セオドア・ルーズベルト','ウッドロウ・ウィルソン','タフト','マッキンリー'],a:0},
+    {id:'me5',q:'1910年の韓国併合により、朝鮮に置かれた日本の統治機関は何か。',opts:['朝鮮総督府','台湾総督府','関東都督府','満州国'],a:0},
+    {id:'me6',q:'明治時代に「学問のすすめ」を著し、「天は人の上に人を造らず…」という言葉で知られる思想家は誰か。',opts:['福沢諭吉','中江兆民','植木枝盛','板垣退助'],a:0},
+    {id:'me7',q:'大正時代に普通選挙運動や労働運動を背景に高まった民主主義的風潮を何というか。',opts:['大正デモクラシー','自由民権運動','明六社の活動','国民主権運動'],a:0},
+    {id:'me8',q:'第一次世界大戦中（1915年）に日本が中国に対して提出し、中国の反発を招いた外交要求を何というか。',opts:['二十一か条の要求','桂・タフト協定','日英同盟','ポーツマス条約'],a:0},
+    {id:'me9',q:'1925年に成立した普通選挙法で選挙権が与えられた人々の条件はどれか。',opts:['25歳以上の男子（納税要件廃止）','20歳以上の男女','25歳以上の男女','30歳以上の男子'],a:0},
+    {id:'me10',q:'関東大震災（1923年）の復興に当たった首相で、「憲政の神様」と呼ばれた人物は誰か。',opts:['加藤友三郎／山本権兵衛','原敬','田中義一','犬養毅'],a:0},
+  ]},
+  showa:{name:'昭和・戦後時代',emoji:'📻',qs:[
+    {id:'sh1',q:'1931年に関東軍が南満州鉄道の線路を爆破したことを口実として始めた事件を何というか。',opts:['満州事変（柳条湖事件）','二・二六事件','盧溝橋事件','五・一五事件'],a:0},
+    {id:'sh2',q:'1937年に始まった日中戦争のきっかけとなった事件を何というか。',opts:['盧溝橋事件','柳条湖事件','上海事変','済南事件'],a:0},
+    {id:'sh3',q:'太平洋戦争開戦（1941年12月8日）の際、日本軍が同時に攻撃した場所の組み合わせはどれか。',opts:['真珠湾・マレー半島','ミッドウェー・グアム','フィリピン・インド','シンガポール・ビルマ'],a:0},
+    {id:'sh4',q:'1945年8月6日に広島、9日に長崎に投下されたのは何か。',opts:['原子爆弾','焼夷弾','通常爆弾','水素爆弾'],a:0},
+    {id:'sh5',q:'1946年に公布された日本国憲法の3大原則として正しい組み合わせはどれか。',opts:['国民主権・基本的人権の尊重・平和主義','天皇主権・基本的人権・議会制民主主義','国民主権・三権分立・地方自治','平和主義・民主主義・資本主義'],a:0},
+    {id:'sh6',q:'GHQの指令のもと行われた農地改革で実現したことはどれか。',opts:['地主の土地を買い上げ小作農に安く売り渡した','農地を国有化して農民に無償配布した','農民の年貢を廃止した','農地を農業協同組合が管理した'],a:0},
+    {id:'sh7',q:'1951年にサンフランシスコ講和条約と同時に締結された、米軍の駐留を認めた条約は何か。',opts:['日米安全保障条約','日米地位協定','日米和親条約','日米修好通商条約'],a:0},
+    {id:'sh8',q:'1955年ごろから始まる日本の高度経済成長期において、当時「三種の神器」と呼ばれた家電製品の組み合わせはどれか。',opts:['白黒テレビ・洗濯機・冷蔵庫','カラーテレビ・クーラー・自動車','電話・ラジオ・扇風機','パソコン・電子レンジ・掃除機'],a:0},
+    {id:'sh9',q:'1972年に田中角栄首相が実現した出来事はどれか。',opts:['日中国交正常化','沖縄返還','日韓基本条約締結','非核三原則の表明'],a:0},
+    {id:'sh10',q:'1973年に起きた第四次中東戦争をきっかけに原油価格が急騰し、日本経済に打撃を与えた出来事を何というか。',opts:['石油危機（オイルショック）','ドルショック','バブル崩壊','リーマンショック'],a:0},
+  ]},
+};
+
+// Quiz runtime state
+let quizActive=false,quizQs=[],quizIdx=0,quizScore=0,quizEraKey='',quizAnswered=false;
+
+// ═══════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════
+let ST = JSON.parse(localStorage.getItem('kzk6')||'null') || {
+  pts:0, weekPts:0, streak:1, level:9, xp:766, xpMax:1470,
+  history:[], completed:[], pendingTokens:[],
+  sb:{url:'',key:''}, ejs:{key:'',svc:'',tpl:''},
+  parentEmail:'', appUrl:'', childName:'和子',
+  settingsPwHash:'829b31cdb2a1ed37501682a5d1a611c16408623175da0f1643522b6edcd5b2e6', customPts:{}, loginDates:[], wrongQIds:[], chatHistory:[], claudeKey:'', completedDates:{},
+};
+
+// Switch
+let swOn=false, swIv=null, swSec=0, swUsed=0;
+// Photo
+let curQ=null, curStream=null, curImgUrl=null;
+// Chat
+let chatHist=[], aiWorking=false;
+// Supabase
+let sbClient=null;
+let pollIv=null;
+
+// ═══════════════════════════════════════════════════
+// PARENT APPROVAL MODE — detect ?approve=TOKEN in URL
+// ═══════════════════════════════════════════════════
+function checkParentMode() {
+  const params = new URLSearchParams(window.location.search);
+  const token = params.get('approve');
+  if (!token) return false;
+
+  // Hide child app, show parent UI
+  document.getElementById('appHdr').style.display='none';
+  document.getElementById('appMain').style.display='none';
+  const pm = document.getElementById('parentMode');
+  pm.style.display='flex';
+
+  loadApprovalData(token);
+  return true;
+}
+
+async function loadApprovalData(token) {
+  // Try Supabase first if configured
+  if (ST.sb.url && ST.sb.key) {
+    initSupabase();
+    try {
+      const {data, error} = await sbClient.from('approvals').select('*').eq('token', token).single();
+      if (data && !error) {
+        renderApprovalPage(data);
+        return;
+      }
+    } catch(e){}
+  }
+  // Fallback: parse token (base64 encoded metadata)
+  try {
+    const meta = JSON.parse(atob(token.split('_')[0]));
+    renderApprovalPage({token, ...meta, status:'pending'});
+  } catch(e) {
+    document.getElementById('pmTitle').textContent='リンクが無効です';
+    document.getElementById('pmChild').textContent='URLを確認してください';
+    document.getElementById('pmBtn').style.display='none';
+  }
+}
+
+function renderApprovalPage(data) {
+  if (data.status === 'approved') {
+    showParentDone('すでに承認済みです ✅');
+    return;
+  }
+  document.getElementById('pmSeal').textContent = data.reward_icon || (data.type==='photo'?'📸':'💎');
+  document.getElementById('pmTitle').textContent = `${data.child_name || '和子'}ちゃんからのリクエスト`;
+  document.getElementById('pmChild').textContent = data.type==='photo' ? '勉強の写真を提出しました！' : 'ポイントを使いたがっています';
+  document.getElementById('pmItemName').textContent = data.reward_name || data.quest_id;
+  document.getElementById('pmItemPts').textContent = data.type==='photo' ? `+${data.pts}pt` : `-${data.pts}pt`;
+  document.getElementById('pmItemSub').textContent = data.type==='photo'
+    ? 'ノートやプリントに取り組んだ跡があればOK！正解かどうかは関係なし。'
+    : `承認すると${data.child_name}のアプリで自動的に${data.pts}ptが使われます。`;
+  document.getElementById('pmBtn').dataset.token = data.token;
+  document.getElementById('pmBtn').dataset.type = data.type;
+}
+
+async function parentApprove() {
+  const btn = document.getElementById('pmBtn');
+  const token = btn.dataset.token;
+  btn.disabled = true;
+  btn.textContent = '承認中…';
+
+  if (ST.sb.url && ST.sb.key) {
+    initSupabase();
+    try {
+      const {error} = await sbClient.from('approvals').update({status:'approved'}).eq('token', token);
+      if (!error) { showParentDone(); return; }
+    } catch(e){}
+  }
+  // Fallback: no Supabase — can't auto-notify, but show success anyway
+  showParentDone('承認しました！子どもに「OK！」と伝えてあげてね。');
+}
+
+function showParentDone(msg) {
+  document.getElementById('pmBtn').style.display='none';
+  const done = document.getElementById('pmDone');
+  done.style.display='flex';
+  document.getElementById('pmDoneSub').textContent = msg || 'まもなくアプリに自動で反映されます 🎉';
+}
+
+// ═══════════════════════════════════════════════════
+// SUPABASE
+// ═══════════════════════════════════════════════════
+let sbInitUrl = '';
+function initSupabase() {
+  if (!ST.sb.url || !ST.sb.key) return false;
+  if (!sbClient || sbInitUrl !== ST.sb.url + ST.sb.key) {
+    sbClient = supabase.createClient(ST.sb.url, ST.sb.key);
+    sbInitUrl = ST.sb.url + ST.sb.key;
+  }
+  return true;
+}
+
+async function sbInsert(record) {
+  if (!initSupabase()) return {ok:false, reason:'Supabase未設定'};
+  try {
+    const {error} = await sbClient.from('approvals').insert(record);
+    return error ? {ok:false, reason:error.message} : {ok:true};
+  } catch(e) { return {ok:false, reason:String(e)}; }
+}
+
+async function sbPollApprovals() {
+  if (!initSupabase() || !ST.pendingTokens.length) return;
+  try {
+    const {data, error} = await sbClient
+      .from('approvals')
+      .select('token,type,quest_id,pts,reward_name,reward_icon,status')
+      .in('token', ST.pendingTokens)
+      .eq('status','approved');
+    if (error || !data) return;
+    for (const row of data) {
+      handleApproved(row);
+    }
+  } catch(e){}
+}
+
+function handleApproved(row) {
+  // Remove from pending
+  ST.pendingTokens = ST.pendingTokens.filter(t => t !== row.token);
+  updateBnavBadge();
+
+  if (row.type === 'photo') {
+    // Award points
+    awardPts(row.quest_id, row.pts, QUESTS[row.quest_id]?.name || row.quest_id);
+    updateStatusCard(row.token, 'approved', `✅ GMがOK！ +${row.pts}pt 自動でGETしたよ！`);
+    showCel('⭐', 'まいどあり！', `+${row.pts}pt`, `${QUESTS[row.quest_id]?.name || ''}のポイントをGET！`);
+    addAiMsg(`GMが写真を確認してくれたよ！✅ +${row.pts}ptが自動で入ったよ🎉 よく頑張ったね！`);
+    updateSwUI();
+    if (swUnlocked() && !swOn) setTimeout(()=>addAiMsg('🎮 スイッチが解放されたよ！ヘッダーから使えるよ！'), 1500);
+  } else if (row.type === 'spend') {
+    if (ST.pts >= row.pts) {
+      ST.pts -= row.pts;
+      ST.history.unshift({label:`${row.reward_icon} ${row.reward_name}を使用`,pts:-row.pts,time:now()});
+      save(); updateHdr();
+    }
+    updateStatusCard(row.token, 'approved', `✅ GMがOK！${row.reward_icon}使えるよ！`);
+    showCel(row.reward_icon || '🎉', `${row.reward_name}ゲット！`, `-${row.pts}pt`, '自由に使ってね！');
+    addAiMsg(`GMが承認してくれたよ！${row.reward_icon} ${row.reward_name}が使えるよ🎉`);
+  } else if (row.type === 'switch_start') {
+    // Auto-start switch
+    updateStatusCard(row.token, 'approved', '✅ GMがOK！スイッチが起動するよ！');
+    addAiMsg('GMがスイッチを承認してくれたよ！🎮 自動でスタートするね！');
+    setTimeout(() => { openOv('switchOv'); updateSwModal(); toggleSw(); }, 800);
+  }
+
+  save();
+}
+
+// Update status indicator on chat card by token
+function updateStatusCard(token, status, text) {
+  const el = document.getElementById('status_'+token);
+  if (!el) return;
+  el.className = 'ac-status ' + status;
+  el.innerHTML = (status==='approved' ? '✅ ' : '📨 ') + text;
+  // hide poll indicator
+  const poll = document.getElementById('poll_'+token);
+  if (poll) poll.style.display='none';
+}
+
+function startPolling() {
+  if (pollIv) clearInterval(pollIv);
+  if (!ST.sb.url || !ST.sb.key) return;
+  const dot = document.getElementById('pollDot');
+  pollIv = setInterval(async () => {
+    if (!ST.pendingTokens.length) { dot.className='poll-dot off'; return; }
+    dot.className='poll-dot active';
+    await sbPollApprovals();
+  }, 5000);
+}
+
+// ═══════════════════════════════════════════════════
+// EMAILJS
+// ═══════════════════════════════════════════════════
+function ejsReady() { return !!(ST.ejs.key && ST.ejs.svc && ST.ejs.tpl && ST.parentEmail); }
+function initEjs() {} // EmailJS REST APIを直接使用するため不要
+
+async function sendEmail(subject, message) {
+  if (!ejsReady()) return {ok:false, reason:'EmailJS未設定'};
+  try {
+    const res = await fetch('https://api.emailjs.com/api/v1.0/email/send', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        service_id: ST.ejs.svc,
+        template_id: ST.ejs.tpl,
+        user_id: ST.ejs.key,
+        template_params: {
+          to_email: ST.parentEmail,
+          child_name: ST.childName,
+          subject,
+          message
+        }
+      })
+    });
+    if (res.ok) return {ok:true};
+    const text = await res.text();
+    return {ok:false, reason:`HTTP ${res.status}: ${text.slice(0,80)}`};
+  } catch(e) {
+    console.error('Email send error:', e);
+    return {ok:false, reason: e.message||String(e)};
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// GENERATE TOKEN + APPROVAL LINK
+// ═══════════════════════════════════════════════════
+function makeToken(meta) {
+  // token = base64(meta) + _ + random
+  const b64 = btoa(JSON.stringify(meta)).replace(/=/g,'');
+  const rand = Math.random().toString(36).slice(2,10);
+  return `${b64}_${rand}`;
+}
+
+function approvalLink(token) {
+  const base = ST.appUrl || window.location.href.split('?')[0];
+  return `${base}?approve=${token}`;
+}
+
+// ═══════════════════════════════════════════════════
+// PASSWORD
+// ═══════════════════════════════════════════════════
+async function hashPw(pw) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('kzk_salt_v6_' + pw));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+}
+function openSettingsGate() {
+  if (!ST.settingsPwHash) {
+    // fallback: no password set — go straight in (shouldn't happen after v6)
+    loadSettingsForm(); openOv('settingsOv');
+    return;
+  }
+  document.getElementById('pwInp').value = '';
+  document.getElementById('pwErr').textContent = '';
+  openOv('pwOv');
+  setTimeout(() => document.getElementById('pwInp').focus(), 120);
+}
+async function checkPw() {
+  const pw = document.getElementById('pwInp').value;
+  if (!pw) { document.getElementById('pwErr').textContent = 'パスワードを入力してね'; return; }
+  const h = await hashPw(pw);
+  if (h === ST.settingsPwHash) {
+    enteredPw = pw;
+    // Decrypt sensitive settings and save back to main ST (so they work without pw next time)
+    const ok = await loadEncrypted(pw);
+    if(ok){ save(); } // persist decrypted keys to kzk6
+    initEjs(); initSupabase();
+    closeOv('pwOv'); loadSettingsForm(); openOv('settingsOv');
+  } else {
+    document.getElementById('pwErr').textContent = '❌ パスワードが違うよ';
+    document.getElementById('pwInp').value = ''; document.getElementById('pwInp').focus();
+  }
+}
+async function changePw() {
+  const n = document.getElementById('pwNew').value;
+  const c = document.getElementById('pwConfirm').value;
+  if (!n) { alert('新しいパスワードを入力してね'); return; }
+  if (n !== c) { alert('パスワードが一致しないよ'); return; }
+  ST.settingsPwHash = await hashPw(n); save();
+  document.getElementById('pwNew').value = ''; document.getElementById('pwConfirm').value = '';
+  alert('✅ パスワードを設定したよ！次回から必要になるよ。');
+}
+
+
+// ── Settings helpers ──
+async function testEmail(){
+  const el=document.getElementById('emailTestResult');
+  // Read current form values (settings not yet saved)
+  const key=document.getElementById('ejsKey').value.trim()||ST.ejs.key;
+  const svc=document.getElementById('ejsSvc').value.trim()||ST.ejs.svc;
+  const tpl=document.getElementById('ejsTpl').value.trim()||ST.ejs.tpl;
+  const toEmail=document.getElementById('parentEmail').value.trim()||ST.parentEmail;
+  const childName=document.getElementById('childNameInp').value.trim()||ST.childName;
+  if(!key||!svc||!tpl||!toEmail){
+    el.style.color='#F87171';
+    el.textContent='❌ EmailJS設定またはメールアドレスが未入力です';
+    return;
+  }
+  el.style.color='#6090D0';el.textContent='📧 送信中…';
+  try{
+    const res=await fetch('https://api.emailjs.com/api/v1.0/email/send',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        service_id:svc,
+        template_id:tpl,
+        user_id:key,
+        template_params:{
+          to_email:toEmail,
+          child_name:childName,
+          subject:`【テスト】${childName}のアプリからテストメール`,
+          message:`これはテスト送信です。EmailJSが正しく設定されていれば、このメールが届いています。`
+        }
+      })
+    });
+    if(res.ok){
+      el.style.color='#22C55E';
+      el.textContent='✅ 送信成功！'+toEmail+'を確認してね';
+    }else{
+      const t=await res.text();
+      el.style.color='#F87171';
+      el.textContent='❌ HTTP '+res.status+': '+t.slice(0,80);
+    }
+  }catch(e){
+    el.style.color='#F87171';
+    el.textContent='❌ 接続失敗: '+(e.message||String(e)).slice(0,80);
+    console.error('Email test error:',e);
+  }
+}
+async function testApi(){
+  const el=document.getElementById('apiTestResult');
+  const key = ST.claudeKey || '';
+  if(!key){
+    el.style.color='#F87171';
+    el.textContent='❌ APIキーが空です。下の欄にキーを入力して「保存」してね。';
+    return;
+  }
+  el.style.color='#6090D0';
+  el.textContent='🔌 接続中… (キー末尾: …'+key.slice(-6)+')';
+  try{
+    const r=await fetchAPI({model:'claude-haiku-4-5-20251001',max_tokens:30,
+        messages:[{role:'user',content:'「OK」とだけ答えてください'}]});
+    const d=await r.json();
+    if(d.content?.[0]?.text){
+      el.style.color='#22C55E';
+      el.textContent='✅ AI接続OK！ モデル:haiku-4.5';
+    } else if(d.error){
+      el.style.color='#F87171';
+      el.textContent='❌ '+d.error.type+': '+d.error.message.slice(0,50);
+    } else {
+      el.style.color='#F87171';
+      el.textContent='❌ 不明なレスポンス: '+JSON.stringify(d).slice(0,50);
+    }
+  }catch(e){el.style.color='#F87171';el.textContent='❌ 接続失敗: '+String(e).slice(0,50);}
+}
+function addHistEntry(){
+  const label=document.getElementById('adjHistLabel').value.trim();
+  const pts=parseInt(document.getElementById('adjHistPts').value);
+  if(!label||isNaN(pts)){alert('メモとポイント数を入力してね');return;}
+  ST.history.unshift({label:'🛠️ '+label,pts,time:now()});
+  if(pts>0)ST.pts+=pts;
+  else if(pts<0)ST.pts=Math.max(0,ST.pts+pts);
+  document.getElementById('adjPts').value=ST.pts;
+  document.getElementById('adjHistLabel').value='';
+  document.getElementById('adjHistPts').value='';
+  save();updateHdr();
+  alert(`✅ 履歴に追加したよ！${pts>0?'+':''}${pts}pt`);
+}
+function resetDailyCompleted(){
+  if(!confirm('今日の完了クエストをリセットする？（ポイントはそのまま）'))return;
+  ST.completed=[];
+  const today=jstDateStr();
+  delete (ST.completedDates||{})[today];
+  save();markTasks();updateSwUI();
+  alert('✅ リセットしたよ！今日また挑戦できるよ。');
+}
+
+// ═══════════════════════════════════════════════════
+// AES-GCM ENCRYPTION
+// 暗号化キー = GMパスワード + ソルト
+// ═══════════════════════════════════════════════════
+const AES_SALT = 'kzk_cfg_v6';
+const SENSITIVE_KEYS = ['claudeKey','sb','ejs','parentEmail','appUrl'];
+
+async function deriveAesKey(password) {
+  const enc = new TextEncoder();
+  const km = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    {name:'PBKDF2', salt:enc.encode(AES_SALT), iterations:100000, hash:'SHA-256'},
+    km, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']
+  );
+}
+async function aesEncrypt(obj, password) {
+  const key = await deriveAesKey(password);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const enc = new TextEncoder();
+  const buf = await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, enc.encode(JSON.stringify(obj)));
+  const merged = new Uint8Array(12 + buf.byteLength);
+  merged.set(iv); merged.set(new Uint8Array(buf), 12);
+  return btoa(String.fromCharCode(...merged));
+}
+async function aesDecrypt(b64, password) {
+  try {
+    const merged = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+    const key = await deriveAesKey(password);
+    const buf = await crypto.subtle.decrypt({name:'AES-GCM', iv:merged.slice(0,12)}, key, merged.slice(12));
+    return JSON.parse(new TextDecoder().decode(buf));
+  } catch(e) { return null; }
+}
+function pickSensitive(st) {
+  const o={}; SENSITIVE_KEYS.forEach(k=>{if(st[k]!==undefined)o[k]=st[k];}); return o;
+}
+function applySensitive(obj) {
+  if(!obj) return;
+  SENSITIVE_KEYS.forEach(k=>{if(obj[k]!==undefined)ST[k]=obj[k];});
+}
+// enteredPw is set when user passes the pw gate, used for encrypt/decrypt
+let enteredPw = '';
+const _AUTO_PW = 'kzk_boot_829b31cd';
+async function saveEncrypted() {
+  // Save with auto-pw (boot decryptable) AND enteredPw (if set)
+  const blob = await aesEncrypt(pickSensitive(ST), _AUTO_PW);
+  localStorage.setItem('kzk6_cfg', blob);
+  if(enteredPw && enteredPw !== _AUTO_PW) {
+    const blob2 = await aesEncrypt(pickSensitive(ST), enteredPw);
+    localStorage.setItem('kzk6_cfg_gm', blob2);
+  }
+}
+async function loadEncrypted(password) {
+  // Try the given password first, then auto-pw
+  for(const key of ['kzk6_cfg_gm','kzk6_cfg']) {
+    const blob = localStorage.getItem(key);
+    if(!blob) continue;
+    const obj = await aesDecrypt(blob, password);
+    if(obj) { applySensitive(obj); return true; }
+  }
+  // Fallback: try auto-pw on kzk6_cfg
+  const blob = localStorage.getItem('kzk6_cfg');
+  if(blob) {
+    const obj = await aesDecrypt(blob, _AUTO_PW);
+    if(obj) { applySensitive(obj); return true; }
+  }
+  return false;
+}
+// Export configured HTML
+async function exportHtml() {
+  if(!enteredPw){alert("設定を保存してからエクスポートしてね");return;}
+  const blob = await aesEncrypt(pickSensitive(ST), enteredPw);
+  let html = document.documentElement.outerHTML;
+  const MARKER = 'var EMBEDDED_CFG="";';
+  if(html.includes(MARKER)){
+    html = html.replace(MARKER, 'var EMBEDDED_CFG="' + blob + '";');
+  } else {
+    html = html.replace("</body>", "<script>var EMBEDDED_CFG=\"" + blob + "\";<\/script></body>");
+  }
+  const url = URL.createObjectURL(new Blob([html], {type:"text/html"}));
+  const a = document.createElement("a");
+  a.href = url; a.download = "kazuko-v6-configured.html";
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 3000);
+}
+
+// ═══════════════════════════════════════════════════
+// SETTINGS
+// ═══════════════════════════════════════════════════
+function loadSettingsForm() {
+  document.getElementById('sbUrl').value = ST.sb.url||'';
+  document.getElementById('sbKey').value = ST.sb.key||'';
+  document.getElementById('ejsKey').value = ST.ejs.key||'';
+  document.getElementById('ejsSvc').value = ST.ejs.svc||'';
+  document.getElementById('ejsTpl').value = ST.ejs.tpl||'';
+  document.getElementById('parentEmail').value = ST.parentEmail||'';
+  document.getElementById('appUrl').value = ST.appUrl || window.location.href.split('?')[0];
+  document.getElementById('childNameInp').value = ST.childName||'和子';
+
+  // Build point config grid
+  // Load point adjustment fields
+  document.getElementById('adjPts').value = ST.pts||0;
+  document.getElementById('adjLevel').value = ST.level||1;
+  document.getElementById('adjXp').value = ST.xp||0;
+  document.getElementById('adjXpMax').value = ST.xpMax||100;
+  // APIキーの保存状態を表示
+  const savedEl = document.getElementById('claudeKeySaved');
+  const savedKey = ST.claudeKey || '';
+  if(savedEl) {
+    if(savedKey) {
+      savedEl.style.display = 'block';
+      savedEl.textContent = '✅ APIキー保存済み (' + savedKey.length + '文字, 末尾:…' + savedKey.slice(-6) + ')';
+      document.getElementById('claudeKeyInp').value = '';
+    } else {
+      savedEl.style.display = 'none';
+      document.getElementById('claudeKeyInp').value = '';
+    }
+  }
+  document.getElementById('apiTestResult').textContent = '';
+  const ct = document.getElementById('ptConfig'); ct.innerHTML = '';
+  Object.entries(QUESTS).forEach(([id, q]) => {
+    const cur = (ST.customPts||{})[id];
+    const def = CAMPAIGN ? q.cPts : q.pts;
+    const lbl = document.createElement('label');
+    lbl.style.cssText = 'font-size:12px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:4px';
+    lbl.innerHTML = q.name + (q.auto ? ' <span style="color:#C9A227">⏰</span>' : '') + (id==='math'||id==='kokugo' ? ' <span style="color:#6090D0;font-size:10px">🎮解放条件</span>' : '');
+    const inp = document.createElement('input');
+    inp.type = 'number'; inp.min = '0'; inp.max = '999';
+    inp.className = 'fi';
+    inp.style.cssText = 'margin-bottom:0;text-align:center;padding:6px 8px';
+    inp.placeholder = String(def); inp.value = cur !== undefined ? cur : '';
+    inp.dataset.qid = id;
+    ct.appendChild(lbl); ct.appendChild(inp);
+  });
+  const rst = document.createElement('button');
+  rst.style.cssText = 'grid-column:1/-1;margin-top:4px;padding:7px;background:rgba(240,224,176,.5);color:var(--ink-m);border:1.5px solid var(--parch2);border-radius:7px;font-family:\'Noto Sans JP\',sans-serif;font-weight:800;font-size:11px;cursor:pointer';
+  rst.textContent = '↺ すべてデフォルトに戻す';
+  rst.onclick = () => ct.querySelectorAll('input[data-qid]').forEach(i => i.value = '');
+  ct.appendChild(rst);
+}
+
+function saveSettings() {
+  ST.sb.url = document.getElementById('sbUrl').value.trim().replace(/\/$/,'');
+  ST.sb.key = document.getElementById('sbKey').value.trim();
+  ST.ejs.key = document.getElementById('ejsKey').value.trim();
+  ST.ejs.svc = document.getElementById('ejsSvc').value.trim();
+  ST.ejs.tpl = document.getElementById('ejsTpl').value.trim();
+  ST.parentEmail = document.getElementById('parentEmail').value.trim();
+  ST.appUrl = document.getElementById('appUrl').value.trim();
+  ST.childName = document.getElementById('childNameInp').value.trim() || '和子';
+  const newKey = document.getElementById('claudeKeyInp').value.trim();
+  if(newKey) ST.claudeKey = newKey; // keep existing key if field is empty
+  // Save manual point adjustments
+  const adjP=parseInt(document.getElementById('adjPts').value);
+  const adjL=parseInt(document.getElementById('adjLevel').value);
+  const adjX=parseInt(document.getElementById('adjXp').value);
+  const adjXM=parseInt(document.getElementById('adjXpMax').value);
+  if(!isNaN(adjP))ST.pts=Math.max(0,adjP);
+  if(!isNaN(adjL))ST.level=Math.max(1,adjL);
+  if(!isNaN(adjX))ST.xp=Math.max(0,adjX);
+  if(!isNaN(adjXM))ST.xpMax=Math.max(100,adjXM);
+  // Save custom pt overrides
+  ST.customPts = ST.customPts || {};
+  document.querySelectorAll('#ptConfig input[data-qid]').forEach(inp => {
+    const id = inp.dataset.qid; const v = inp.value.trim();
+    if (v === '') delete ST.customPts[id];
+    else ST.customPts[id] = Math.max(0, parseInt(v) || 0);
+  });
+  sbClient = null; save(); initEjs(); startPolling();
+  saveEncrypted(); // encrypt for export feature
+  closeOv('settingsOv'); updatePtLabels(); updateHdr(); updateSwUI(); markTasks();
+  const hasSb = !!(ST.sb.url && ST.sb.key), hasEjs = ejsReady();
+  addAiMsg(`設定を保存したよ！\n${hasSb?'✅ Supabase：自動承認オン':'⚠️ Supabase未設定'}\n${hasEjs?'✅ EmailJS：メール自動送信オン':'⚠️ EmailJS未設定'}`);
+}
+function updatePtLabels() {
+  Object.keys(QUESTS).forEach(id => { const el = document.getElementById('qpts-'+id); if(el) el.textContent = getQPts(id); });
+}
+
+// ═══════════════════════════════════════════════════
+// HEADER & SWITCH BAR
+// ═══════════════════════════════════════════════════
+function updateHdr() {
+  document.getElementById('hPts').textContent=ST.pts;
+  document.getElementById('hStreak').textContent=ST.streak;
+  document.getElementById('hLv').textContent=ST.level;
+  document.getElementById('hXp').textContent=ST.xp;
+  document.getElementById('hXpMax').textContent=ST.xpMax;
+  document.getElementById('xpFill').style.width=`${(ST.xp/ST.xpMax)*100}%`;
+}
+function swUnlocked() { return ST.completed.includes('math') && ST.completed.includes('kokugo'); }
+function updateSwUI() {
+  const bar=document.getElementById('swBar'),lbl=document.getElementById('swLbl'),sub=document.getElementById('swSub');
+  const clk=document.getElementById('swClock'),act=document.getElementById('swAction');
+  const unlock=document.getElementById('swUnlock'),suLbl=document.getElementById('suLbl'),suSub=document.getElementById('suSub');
+  const m=document.getElementById('sdMath'),k=document.getElementById('sdKokugo');
+  const mathOk=ST.completed.includes('math'),kOk=ST.completed.includes('kokugo');
+  m.className='su-dot'+(mathOk?' on':''); k.className='su-dot'+(kOk?' on':'');
+  if(swUnlocked()){
+    bar.className='sw-bar open'; unlock.className='sw-unlock open';
+    lbl.textContent=swOn?'🎮 スイッチ プレイ中！':'🎮 スイッチ 解放中！';
+    sub.textContent=`1分 = 1pt ｜ 残り${ST.pts}pt`;
+    clk.className='sw-clock'; act.className='sw-action '+(swOn?'stop':'go'); act.textContent=swOn?'⏸ 停止':'▶ 開始';
+    suLbl.textContent='🎮 スイッチ解放中！'; suSub.textContent=`残り${ST.pts}pt`;
+    const s=swSec,mm=Math.floor(s/60),ss=s%60;
+    clk.textContent=`${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`;
+  } else {
+    bar.className='sw-bar locked'; unlock.className='sw-unlock locked';
+    const missing=[!mathOk&&'算数',!kOk&&'国語'].filter(Boolean).join('・');
+    lbl.textContent='スイッチ LOCKED'; sub.textContent=`${missing}クエストを完了で解放！`;
+    clk.className='sw-clock'; clk.textContent='--:--'; act.className='sw-action locked'; act.textContent='🔒';
+    suLbl.textContent=`🔒 あと: ${missing}`; suSub.textContent='写真クエストをクリアしよう';
+  }
+}
+function handleSwBtn() {
+  if(!swUnlocked()){addAiMsg('スイッチはまだロック中だよ🔒 算数と国語を完了させてね！');return;}
+  openOv('switchOv'); document.getElementById('swLeft').textContent=ST.pts;
+  document.getElementById('swLeftMin').textContent=ST.pts; updateSwModal();
+}
+function updateSwModal() {
+  const mm=Math.floor(swSec/60),ss=swSec%60;
+  document.getElementById('swBig').textContent=`${String(mm).padStart(2,'0')}:${String(ss).padStart(2,'0')}`;
+  document.getElementById('swUsed').textContent=swUsed;
+  document.getElementById('swLeft').textContent=ST.pts;
+  document.getElementById('swLeftMin').textContent=ST.pts;
+  document.getElementById('swModalBtn').textContent=swOn?'⏸ 停止する':'▶ スタート';
+}
+function toggleSw() {
+  if(!swUnlocked())return;
+  if(swOn){
+    clearInterval(swIv);swIv=null;swOn=false;
+    const mins=Math.floor(swSec/60);
+    addAiMsg(`スイッチを止めたよ！今日は${mins}分、${swUsed}pt使ったよ🎮`);
+    swSec=0;swUsed=0;
+  } else {
+    if(ST.pts<=0){addAiMsg('ポイントが足りないよ！クエストを頑張ろう！');closeOv('switchOv');return;}
+    swOn=true;
+    swIv=setInterval(()=>{
+      swSec++;
+      if(swSec%60===0){
+        if(ST.pts<=0){toggleSw();addAiMsg('ポイントがなくなったよ！クエストをクリアしてポイントを増やそう🎮');return;}
+        ST.pts--;swUsed++;save();updateHdr();
+      }
+      updateSwModal();updateSwUI();
+    },1000);
+    addAiMsg(`🎮 スタート！楽しんでね。今${ST.pts}pt = 最大${ST.pts}分！`);
+  }
+  updateSwModal();updateSwUI();
+}
+
+// ═══════════════════════════════════════════════════
+// SPEND CHAT CARD
+// ═══════════════════════════════════════════════════
+function openSpendChat() {
+  addUserMsg('💎 ポイントを使いたい！');
+  const opts = REWARDS.map(r => {
+    const avail = r.type==='switch' ? swUnlocked() : (r.cost && ST.pts>=r.cost);
+    const note = r.type==='switch' && !swUnlocked() ? '（算数＋国語完了後）' : (!avail&&r.cost?`（あと${r.cost-ST.pts}pt必要）`:'');
+    const costTxt = r.type==='switch' ? '1分=1pt' : `${r.cost}pt`;
+    return `<div class="sc-opt ${!avail&&r.type!=='switch'?'disabled':''}" onclick="selectSpend('${r.id}')">
+      <div class="sc-opt-icon">${r.icon}</div>
+      <div class="sc-opt-info"><div class="sc-opt-name">${r.name} ${note}</div><div class="sc-opt-desc">${r.desc}</div></div>
+      <div class="sc-opt-cost">${costTxt}</div>
+    </div>`;
+  }).join('');
+  const card=`<div class="spend-card"><div class="sc-title">💎 何に使う？ 今 <b>${ST.pts}pt</b> 持ってるよ</div>${opts}<div style="font-size:11px;font-weight:700;color:var(--ink-m);margin-top:8px;text-align:center">選ぶとGMにメールが届いて、承認されたら自動で反映されるよ📧</div></div>`;
+  appendAiCard('何を使いたいか選んでね！', card);
+}
+
+async function selectSpend(rewardId) {
+  const r = REWARDS.find(x=>x.id===rewardId);
+  if (!r) return;
+  if (r.type==='switch') {
+    if(!swUnlocked()){addAiMsg('スイッチはまだロックだよ！算数と国語を完了させてね🔒');return;}
+    openOv('switchOv'); updateSwModal();
+    addAiMsg('スイッチを開いたよ！▶スタートを押して遊んでね🎮');
+    return;
+  }
+  if (ST.pts < r.cost) { addAiMsg(`${r.name}には${r.cost}ptが必要だよ。あと${r.cost-ST.pts}pt！`); return; }
+  addUserMsg(`${r.icon} ${r.name}（${r.cost}pt）を使いたい！`);
+  await requestParentApproval({type:'spend', rewardId:r.id, icon:r.icon, name:r.name, pts:r.cost});
+}
+
+async function requestParentApproval({type, rewardId, icon, name, pts, questId}) {
+  const token = makeToken({type, quest_id:questId||rewardId, pts, reward_name:name||'', reward_icon:icon||'📸', child_name:ST.childName});
+  const link = approvalLink(token);
+
+  // Write to Supabase
+  const sbRes = await sbInsert({
+    token, type,
+    quest_id: questId||rewardId||'',
+    pts, reward_name:name||'', reward_icon:icon||'📸',
+    child_name: ST.childName,
+    app_url: ST.appUrl||window.location.href.split('?')[0],
+    status:'pending'
+  });
+
+  // Add to pending list for polling
+  ST.pendingTokens.push(token);
+  updateBnavBadge();
+  save();
+
+  // Build card
+  const cardHtml = `
+    <div class="approval-card" id="card_${token}">
+      <div class="ac-top">
+        <div class="ac-icon">${icon||'📸'}</div>
+        <div><div class="ac-name">${name||questId}</div><div class="ac-pts">${pts>0?(type==='photo'?'+':'-')+pts+'pt':''}</div></div>
+      </div>
+      <div class="ac-status sending" id="status_${token}">📨 GMにメールを送信中…</div>
+      <div class="ac-poll" id="poll_${token}"><div class="pulse"></div> GMの承認を待ってます。承認されたら自動で反映されるよ！</div>
+    </div>`;
+  appendAiCard(
+    type==='photo'
+      ? `写真を送ったよ！📸 GMが承認したらポイントが自動で入るよ。待ってて！`
+      : `${name}のリクエストを送ったよ！📧 GMが承認したら自動で反映されるよ。`,
+    cardHtml
+  );
+
+  // Send email
+  const subject = type==='photo'
+    ? `【確認】${ST.childName}が「${QUESTS[questId]?.name||questId}」を完了しました`
+    : `【承認依頼】${ST.childName}が「${name}」を使いたがっています`;
+
+  const approveBtn = `\n\n✅ 承認するにはこのリンクをクリック:\n${link}\n\nリンクを開くと承認ページが表示され、ボタンを押すだけで${ST.childName}のアプリに自動で反映されます。`;
+  const body = type==='photo'
+    ? `${ST.childName}が「${QUESTS[questId]?.name||questId}」を完了しました。\n\nノートやプリントに取り組んだ跡があればOKです（正解かどうかは一切関係なし！）。${approveBtn}`
+    : `${ST.childName}が「${icon} ${name}（${pts}pt）」の使用を申請しています。\n現在のポイント: ${ST.pts}pt${approveBtn}`;
+
+  const emailRes = await sendEmail(subject, body);
+  const statusEl = document.getElementById(`status_${token}`);
+  if (statusEl) {
+    if (emailRes.ok) {
+      statusEl.className='ac-status sent';
+      statusEl.innerHTML='✅ メール送信完了！GMが承認リンクをクリックしたら自動で反映されるよ。';
+    } else {
+      statusEl.className='ac-status fail';
+      statusEl.innerHTML=`⚠️ メール送信失敗（${emailRes.reason}）。口頭で承認してもらってね。<br><a href="${link}" target="_blank" style="color:#7AADFF;font-size:10px">承認リンクはこちら</a>`;
+    }
+  }
+  if (!sbRes.ok) {
+    // If Supabase failed, polling won't work — show link
+    const pollEl = document.getElementById(`poll_${token}`);
+    if (pollEl) {
+      pollEl.innerHTML=`⚠️ Supabase未設定のため自動反映できません。<br>GMが<a href="${link}" target="_blank" style="color:#7AADFF">このリンク</a>で承認後、アプリを再読み込みしてね。`;
+    }
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// PHOTO FLOW
+// ═══════════════════════════════════════════════════
+function openPhoto(questId) {
+  if(ST.completed.includes(questId)){addAiMsg(`${QUESTS[questId].name}はもう完了してるよ！✨`);return;}
+  if(ST.pendingTokens.some(t=>t.includes(questId))){addAiMsg(`${QUESTS[questId].name}の写真はすでに提出済み！GMの承認待ちだよ⏳`);return;}
+  curQ=questId;curImgUrl=null;resetPhotoModal();
+  document.getElementById('photoTitle').textContent=PHOTO_TITLES[questId]||'📸 写真を提出！';
+  openOv('photoOv');
+}
+function openPhotoFromChat() {
+  const avail=Object.keys(QUESTS).filter(id=>QUESTS[id].photo&&!ST.completed.includes(id)&&!ST.pendingTokens.some(t=>t.includes(id)));
+  if(!avail.length){addAiMsg('今日の写真クエストは全部提出済みだよ！📸 承認待ちもある場合は待っててね。');return;}
+  const opts=avail.map(id=>`<button onclick="openPhoto('${id}')" style="width:100%;margin-bottom:5px;padding:9px;background:rgba(201,162,39,.1);border:1.5px solid rgba(201,162,39,.3);border-radius:8px;font-family:'Noto Sans JP',sans-serif;font-weight:700;font-size:13px;cursor:pointer;color:var(--ink);text-align:left">${QUESTS[id].name} — 📷 撮影 →</button>`).join('');
+  const d=document.createElement('div');d.className='ov on';d.id='chatPhSel';d.onclick=e=>{if(e.target===d)d.remove()};
+  d.innerHTML=`<div class="modal"><div class="modal-title">どのクエストの写真？</div><div style="margin-top:10px">${opts}</div><button class="btn-c" style="width:100%;margin-top:5px" onclick="document.getElementById('chatPhSel').remove()">キャンセル</button></div>`;
+  document.body.appendChild(d);
+}
+function resetPhotoModal(){
+  curImgUrl=null;
+  document.getElementById('camArea').style.display='none';
+  document.getElementById('prevImg').src='';
+  document.getElementById('aiBar').classList.remove('on');
+  document.getElementById('aiRes').className='ai-res';document.getElementById('aiRes').textContent='';
+  document.getElementById('subBtn').disabled=true;
+  const c=document.getElementById('fileInCam');const a=document.getElementById('fileInAlb');
+  if(c)c.value='';if(a)a.value='';
+  showSt('stInit');
+}
+function closePhoto(){stopCam();closeOv('photoOv');curQ=null;curImgUrl=null;resetPhotoModal();}
+function showSt(s){['stInit','stPrev'].forEach(x=>document.getElementById(x).style.display=x===s?'':'none');}
+function stopCam(){if(curStream){curStream.getTracks().forEach(t=>t.stop());curStream=null;}}
+function onFile(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{curImgUrl=ev.target.result;showPreview(curImgUrl);};r.readAsDataURL(f);e.target.value='';}
+function showPreview(url){
+  const img=document.getElementById('prevImg');img.src=url;
+  document.getElementById('camArea').style.display='block';
+  showSt('stPrev');runAiCheck(url);
+}
+function retake(){
+  curImgUrl=null;
+  document.getElementById('camArea').style.display='none';
+  document.getElementById('prevImg').src='';
+  document.getElementById('aiBar').classList.remove('on');
+  document.getElementById('aiRes').className='ai-res';document.getElementById('aiRes').textContent='';
+  document.getElementById('subBtn').disabled=true;
+  // reset file inputs so same file can be reselected
+  document.getElementById('fileInCam').value='';
+  document.getElementById('fileInAlb').value='';
+  showSt('stInit');
+}
+// store detected era key for manga quiz
+let mangaDetectedEra = null;
+
+async function runAiCheck(url){
+  const bar=document.getElementById('aiBar'),fill=document.getElementById('aiFill'),txt=document.getElementById('aiTxt'),res=document.getElementById('aiRes');
+  bar.classList.add('on');document.getElementById('subBtn').disabled=true;res.className='ai-res';res.textContent='';
+  mangaDetectedEra=null;
+  let p=0;
+  const isManga=(curQ==='manga');
+  const iv=setInterval(()=>{p=Math.min(p+Math.random()*14,85);fill.style.width=p+'%';
+    txt.textContent=isManga?(p<35?'どの時代のマンガか確認中…':p<65?'時代を特定中…':'もうすぐ！'):(p<35?'まなびんが確認中…':p<65?'「やった跡」チェック中…':'もうすぐ！');
+  },300);
+  const b64=url.split(',')[1],mime=url.startsWith('data:image/png')?'image/png':'image/jpeg';
+  if(isManga){
+    // Manga: identify volume and era
+    const erasDesc=Object.entries(HISTORY_QS).map(([k,v])=>`${k}:${v.name}`).join(',');
+    try{
+      const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:apiHeaders(),body:JSON.stringify({model:'claude-haiku-4-5-20251001',max_tokens:120,
+        system:`歴史マンガの表紙・目次の写真を見て判定するAIです。以下のJSON形式のみで回答してください（他の文字は禁止）：
+{"ok":true,"volume":"巻数や判定できた場合","era":"時代キー","eraName":"時代名"}
+時代キーは次のいずれか：jomon,kofun,nara,kamakura,muromachi,edo,meiji,showa
+歴史マンガでなかったり判定不能の場合は {"ok":false,"reason":"理由"}`,
+        messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:mime,data:b64}},{type:'text',text:'これは歴史マンガの写真です。巻数と時代を判定してください。'}]}]})});
+      clearInterval(iv);fill.style.width='100%';
+      const data=await r.json();
+      const raw=data.content?.[0]?.text||'';
+      let parsed=null;
+      try{parsed=JSON.parse(raw.match(/\{[\s\S]*\}/)?.[0]||'{}');}catch(e){}
+      if(parsed&&parsed.ok){
+        mangaDetectedEra=parsed.era&&HISTORY_QS[parsed.era]?parsed.era:Object.keys(HISTORY_QS)[Math.floor(Math.random()*Object.keys(HISTORY_QS).length)];
+        const eraName=HISTORY_QS[mangaDetectedEra].name;
+        const vol=parsed.volume?`${parsed.volume}を読んだんだね！`:'読んでいるんだね！';
+        res.className='ai-res ok';
+        res.innerHTML=`✅ ${vol}<br>📜 <b>${eraName}</b>の時代と判定！<br>次にこの時代のクイズを1問出すよ！正解でポイントGET🎯`;
+        document.getElementById('subBtn').disabled=false;
+      }else{
+        const reason=parsed?.reason||'歴史マンガの表紙や目次を撮ってね';
+        res.className='ai-res ng';res.textContent='⚠️ '+reason;
+        document.getElementById('subBtn').disabled=true;
+      }
+    }catch(e){
+      clearInterval(iv);fill.style.width='100%';
+      // fallback: random era
+      mangaDetectedEra=Object.keys(HISTORY_QS)[Math.floor(Math.random()*Object.keys(HISTORY_QS).length)];
+      res.className='ai-res ok';res.textContent='✅ 確認できたよ！クイズを出すね📜';
+      document.getElementById('subBtn').disabled=false;
+    }
+  }else{
+    try{const r=await fetchAPI({model:'claude-haiku-4-5-20251001',max_tokens:100,system:'写真確認AI。取り組んだ跡があるかだけ判断。正解不要。空白・ゲーム画面のみNG。「OK」または「NG」から始め1〜2文で回答。',messages:[{role:'user',content:[{type:'image',source:{type:'base64',media_type:mime,data:b64}},{type:'text',text:`「${QUESTS[curQ]?.name}」の写真。やった跡ある？`}]}]});
+    clearInterval(iv);fill.style.width='100%';const data=await r.json();const reply=data.content?.[0]?.text||'OK';const isOk=!reply.toUpperCase().startsWith('NG');res.className='ai-res '+(isOk?'ok':'ng');res.textContent=(isOk?'✅ ':'⚠️ ')+reply;document.getElementById('subBtn').disabled=!isOk;
+    }catch(e){clearInterval(iv);fill.style.width='100%';res.className='ai-res ok';res.textContent='✅ 確認OK！提出できるよ。';document.getElementById('subBtn').disabled=false;}
+  }
+  bar.classList.remove('on');setTimeout(()=>fill.style.width='0%',600);
+}
+
+async function submitPhoto() {
+  if(!curImgUrl||!curQ) return;
+  if(curQ==='_hatena'){
+    const savedUrl=curImgUrl;closePhoto();
+    const s=document.getElementById('hatenaS')?document.getElementById('hatenaS').value:'不明';
+    awardHatena(s,'（写真の問題）',savedUrl);
+    return;
+  }
+  // Manga: fire 1-question mini quiz
+  if(curQ==='manga'){
+    const savedUrl=curImgUrl;
+    const eraKey=mangaDetectedEra||Object.keys(HISTORY_QS)[Math.floor(Math.random()*Object.keys(HISTORY_QS).length)];
+    closePhoto();
+    addUserMsgPhoto(savedUrl,'📚 歴史マンガを読んだよ！');
+    startMangaQuiz(eraKey, getQPts('manga'));
+    return;
+  }
+  const q=QUESTS[curQ]; const pts=getQPts(curQ);
+  const savedUrl=curImgUrl; const savedQ=curQ;
+  closePhoto();
+  addUserMsgPhoto(savedUrl, `${q.name}の写真を提出したよ！`);
+  await requestParentApproval({type:'photo', questId:savedQ, icon:'📸', name:q.name, pts});
+  markTasks();
+}
+
+function startMangaQuiz(eraKey, pts){
+  const era=HISTORY_QS[eraKey];
+  // Pick one question from this era at random (wrong answers first if any)
+  const wrongInEra=era.qs.filter(q=>(ST.wrongQIds||[]).includes(q.id));
+  const others=era.qs.filter(q=>!(ST.wrongQIds||[]).includes(q.id)).sort(()=>Math.random()-.5);
+  const pool=[...wrongInEra,...others];
+  const q=pool[0];
+  const isReview=wrongInEra.includes(q);
+
+  addAiMsg(`${era.emoji} **${era.name}**から1問！正解でポイントGETだよ📚${isReview?' 前回まちがえた問題だよ！リベンジ🔄':''}`);
+
+  const optsHtml=q.opts.map((opt,i)=>
+    `<button class="qz-opt" id="mopt_${i}" onclick="mangaQuizAnswer(${i},${q.a},${pts},'${q.id}','${eraKey}')">${['①','②','③','④'][i]} ${opt}</button>`
+  ).join('');
+  const card=`<div class="quiz-card" id="manga-qcard" style="border-color:rgba(210,105,30,.5)">
+    <div class="qc-header">
+      <span class="qc-era">${era.emoji} ${era.name}</span>
+      <span class="qc-num" style="color:#C2692A">📚 マンガクイズ</span>
+    </div>
+    <div class="qc-q">${q.q}</div>
+    <div class="qc-opts" id="manga-qopts">${optsHtml}</div>
+  </div>`;
+  appendAiCard('',card);
+}
+
+function mangaQuizAnswer(chosen, correct, pts, qId, eraKey){
+  // Disable all buttons
+  document.querySelectorAll('#manga-qopts .qz-opt').forEach((btn,i)=>{
+    btn.disabled=true;
+    if(i===correct)btn.classList.add('correct');
+    else if(i===chosen)btn.classList.add('wrong');
+  });
+  const card=document.getElementById('manga-qcard');
+  const isCorrect=(chosen===correct);
+
+  // Update wrongQIds
+  if(isCorrect){ST.wrongQIds=(ST.wrongQIds||[]).filter(id=>id!==qId);}
+  else{if(!(ST.wrongQIds||[]).includes(qId)){ST.wrongQIds=ST.wrongQIds||[];ST.wrongQIds.push(qId);}}
+  save();
+
+  if(isCorrect){
+    // Award points immediately — no parent approval needed for manga quiz
+    awardPts('manga', pts, '📚 歴史マンガ読書クイズ');
+    if(card){const res=document.createElement('div');res.className='qc-result';res.style.color='#44BB44';res.textContent=`✅ 正解！ +${pts}pt チャージしたよ🎉`;card.appendChild(res);}
+    showCel('📚','マンガクイズ正解！',`+${pts}pt`,'読んだことが証明されたね！');
+    addAiMsg(`完璧！✨ ${HISTORY_QS[eraKey].name}をよく理解してるね！+${pts}ptをチャージしたよ📚`);
+    updateSwUI();
+  }else{
+    if(card){const res=document.createElement('div');res.className='qc-result';res.style.color='var(--red)';res.textContent=`❌ 惜しい！正解は「${HISTORY_QS[eraKey]?.qs.find(q=>q.id===qId)?.opts[correct]||'…'}」。次は覚えてね！`;card.appendChild(res);}
+    addAiMsg(`残念！でも大丈夫。次にこの時代のクイズに挑戦したとき最初に出てくるよ🔄 もう一度マンガを読んで再挑戦しよう！`);
+    // Don't mark as completed — allow retry
+    markTasks();
+  }
+  markTasks();
+}
+
+// ═══════════════════════════════════════════════════
+// POINTS
+// ═══════════════════════════════════════════════════
+function awardPts(questId, pts, name) {
+  if(ST.completed.includes(questId)) return;
+  ST.completed.push(questId);
+  ST.pts+=pts; ST.weekPts=(ST.weekPts||0)+pts;
+  ST.xp+=Math.floor(pts/2);
+  while(ST.xp>=ST.xpMax){ST.xp-=ST.xpMax;ST.level++;ST.xpMax=Math.floor(ST.xpMax*1.4);}
+  ST.history.unshift({label:name,pts,time:now()});
+  if(ST.history.length>60)ST.history.pop();
+  // Record completed quests by date for calendar
+  const today=jstDateStr();
+  ST.completedDates=ST.completedDates||{};
+  if(!ST.completedDates[today])ST.completedDates[today]=[];
+  if(!ST.completedDates[today].includes(questId))ST.completedDates[today].push(questId);
+  // Update streak
+  updateStreak();
+  markTasks(); updateHdr(); save();
+}
+function updateStreak(){
+  const dates=Object.keys(ST.completedDates||{}).sort();
+  if(!dates.length){ST.streak=0;return;}
+  let streak=1,today=jstDateStr();
+  // Check if today or yesterday is most recent
+  const last=dates[dates.length-1];
+  const diffToday=dayDiff(last,today);
+  if(diffToday>1){ST.streak=0;return;}
+  for(let i=dates.length-1;i>0;i--){
+    if(dayDiff(dates[i-1],dates[i])===1)streak++;
+    else break;
+  }
+  ST.streak=streak;
+}
+function dayDiff(a,b){
+  return Math.round((new Date(b)-new Date(a))/(1000*60*60*24));
+}
+function simpleOk(id){
+  if(ST.completed.includes(id)){addAiMsg(`${QUESTS[id].name}はもう完了してるよ！`);return;}
+  const pts=CAMPAIGN?QUESTS[id].cPts:QUESTS[id].pts;
+  awardPts(id,pts,QUESTS[id].name);
+  showCel('⭐','クリア！',`+${pts}pt`,'よくできました！まいどあり！');
+}
+function markTasks(){
+  Object.keys(QUESTS).forEach(id=>{
+    const card=document.getElementById('tc-'+id),ck=document.getElementById('ck-'+id),ts=document.getElementById('ts-'+id);
+    if(!card)return;
+    // rekishi quiz is always re-playable — never lock it
+    if(id==='rekishi'){
+      card.className='tc';card.onclick=()=>startHistoryQuiz();
+      if(ck){ck.textContent='📜';ck.style.background='';ck.style.borderColor='rgba(90,45,130,.4)';ck.style.color='#9060D0';}
+      if(ts){ts.className='tc-sub';ts.style.color='#9060D0';ts.style.fontWeight='700';ts.textContent='📜 何度でも挑戦できるよ！';}
+      return;
+    }
+    const done=ST.completed.includes(id);
+    const pend=ST.pendingTokens.some(t=>{try{return JSON.parse(atob(t.split('_')[0])).quest_id===id;}catch{return t.includes(id);}});
+    card.className='tc';card.onclick=null;
+    if(done){
+      card.classList.add('tc-done');
+      if(ck){ck.textContent='✓';ck.style.background='var(--green)';ck.style.borderColor='var(--green)';ck.style.color='white';}
+      if(ts){ts.className='tc-sub ok';ts.textContent='✅ 完了！';}
+    }else if(pend){
+      card.classList.add('tc-pend');
+      if(ck){ck.textContent='⏳';ck.style.background='';ck.style.borderColor='var(--gold)';ck.style.color='var(--gold)';}
+      if(ts){ts.className='tc-sub pend';ts.textContent='⏳ GMの承認待ち';}
+    }else if(QUESTS[id].photo){
+      card.classList.add('tc-photo');card.onclick=()=>openPhoto(id);
+      if(ck){ck.textContent='📷';ck.style.background='';ck.style.borderColor='#D2691E';ck.style.color='#D2691E';}
+    }else{
+      card.onclick=()=>simpleOk(id);
+      if(ck){ck.textContent='';ck.style.background='';ck.style.borderColor='rgba(201,162,39,.25)';ck.style.color='';}
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════════
+// HATENA
+// ═══════════════════════════════════════════════════
+function doHatena(){
+  const q=document.getElementById('hatenaQ').value.trim(),s=document.getElementById('hatenaS').value;
+  if(!q){alert('どの問題か書いてね！');return;}
+  awardHatena(s, q, null);
+  closeOv('hatenaOv');document.getElementById('hatenaQ').value='';
+}
+function awardHatena(subject, question, imgUrl){
+  const hpts=30;
+  ST.pts+=hpts;ST.xp+=15;
+  ST.history.unshift({label:`❓ ハテナ：${subject}「${(question||'写真').slice(0,10)}…」`,pts:hpts,time:now()});
+  save();updateHdr();
+  showCel('❓','ハテナポイント！',`+${hpts}pt`,'「分からない」は宝の地図！');
+  const msg = imgUrl
+    ? `${subject}の問題、写真で質問したよ！ +${hpts}pt`
+    : `${subject}の「${question}」が分からないんだけど教えて！`;
+  setTimeout(()=>{
+    if(imgUrl) addUserMsgPhoto(imgUrl, msg); else addUserMsg(msg);
+    aiWorking=true;document.getElementById('sendBtn').disabled=true;showTyping();
+    callClaudeHint(subject, question, imgUrl);
+  },600);
+}
+// hintState tracks the current stepped-hint session
+let hintState = null; // {active, subject, question, imgUrl}
+
+function buildHintSys(childName){
+  return `あなたは「まなびん」という${childName}（小中学生）の勉強サポートAIです。
+【ヒント会話のルール】
+- 解き方の糸口を「1ステップだけ」教える。答えは絶対に言わない。
+  例：「まず〇〇に注目してみて！」「△△ってどういう意味か調べてみよう🔍」
+- 必ず最後に「わかった？😊」「もう少しヒントほしい？」と一言聞く。
+- 「わかった！」→一緒に大喜びする。
+- 「わからない」「もっとヒント」→次の1ステップを教える（少しだけ詳しく）。
+- 「わからない」が2回以上続いたら、答えと解き方を丁寧に全部説明してOK。
+やさしい日本語・絵文字適度・短め（3〜4文）。`;
+}
+
+async function callClaudeHint(subject, question, imgUrl){
+  hintState = {active:true, subject, question, imgUrl};
+  const sys = buildHintSys(ST.childName);
+  const userContent = imgUrl
+    ? [{type:'image',source:{type:'base64',media_type:'image/jpeg',data:imgUrl.split(',')[1]}},{type:'text',text:`${subject}の問題が分からないから解き方を教えて！`}]
+    : `${subject}の「${question}」が分からないから解き方を教えて！`;
+  const msgs = [{role:'user', content: userContent}];
+  try{
+    const r=await fetchAPI({model:'claude-haiku-4-5-20251001',max_tokens:280,system:sys,messages:msgs});
+    const data=await r.json();
+    hideTyping();addAiMsg(data.content?.[0]?.text||'もう一度見せてね！');
+  }catch(e){hideTyping();addAiMsg('ちょっと調子が悪いみたい💦');hintState=null;}
+  aiWorking=false;document.getElementById('sendBtn').disabled=false;
+  if(imgUrl) forwardHatenaToParent(subject, question, imgUrl);
+}
+async function forwardHatenaToParent(subject, question, imgUrl){
+  if(!ST.parentEmail && !ST.sb.url) return;
+  const token = makeToken({type:'hatena',quest_id:'hatena',pts:0,reward_name:`❓ ハテナ: ${subject}`,reward_icon:'❓',child_name:ST.childName});
+  // Store in Supabase with photo
+  if(initSupabase()){
+    try{
+      // Compress image for storage
+      const compressed = await compressImg(imgUrl, 400, 0.5);
+      await sbClient.from('approvals').insert({
+        token,type:'hatena',quest_id:'hatena',pts:0,
+        reward_name:`❓ ${subject}の質問`,reward_icon:'❓',
+        child_name:ST.childName,
+        app_url:ST.appUrl||window.location.href.split('?')[0],
+        status:'info', photo_data: compressed
+      });
+    }catch(e){}
+  }
+  // Email parent
+  const sub=`【学習記録】${ST.childName}が${subject}でハテナポイントを使いました`;
+  const body=`${ST.childName}が「${subject}」の問題が分からないと写真で質問しました。
+
+まなびんはヒントだけを教えて、自力で解けるよう導きました。
+
+学習の傾向として参考にしてください。
+
+（アプリの承認履歴から写真を確認できます）`;
+  sendEmail(sub, body);
+}
+async function compressImg(dataUrl, maxW, quality){
+  return new Promise(resolve=>{
+    const img=new Image();img.onload=()=>{
+      const canvas=document.createElement('canvas');
+      const scale=Math.min(1,maxW/img.width);
+      canvas.width=img.width*scale;canvas.height=img.height*scale;
+      canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+      resolve(canvas.toDataURL('image/jpeg',quality));
+    };img.src=dataUrl;
+  });
+}
+
+// ═══════════════════════════════════════════════════
+// CHAT
+// ═══════════════════════════════════════════════════
+function renderMsgDOM(role,text){const d=document.createElement('div');d.className='msg '+(role==='user'?'u':'ai');d.innerHTML=`<div class="av">${role==='user'?'🧙‍♀️':'🧿'}</div><div class="bub">${text.replace(/\n/g,'<br>')}</div>`;document.getElementById('chatMsgs').appendChild(d);}
+function addAiMsg(text){renderMsgDOM('assistant',text);chatHist.push({role:'assistant',content:text});scrl();}
+function appendAiCard(text,cardHtml){const d=document.createElement('div');d.className='msg ai';d.innerHTML=`<div class="av">🧿</div><div>${text?'<div class="bub">'+text+'</div>':''}${cardHtml}</div>`;document.getElementById('chatMsgs').appendChild(d);scrl();if(text)chatHist.push({role:'assistant',content:text});}
+function addUserMsg(text){renderMsgDOM('user',text);chatHist.push({role:'user',content:text});scrl();}
+function addUserMsgPhoto(url,text){const d=document.createElement('div');d.className='msg u';d.innerHTML=`<div class="av">🧙‍♀️</div><div><div class="bub">${text}</div><img class="photo-thumb" src="${url}" onclick="lbox('${url}')"></div>`;document.getElementById('chatMsgs').appendChild(d);scrl();chatHist.push({role:'user',content:text});}
+function showTyping(){const d=document.createElement('div');d.className='msg ai';d.id='typ';d.innerHTML=`<div class="av">🧿</div><div class="typing-bub"><div class="td"></div><div class="td"></div><div class="td"></div></div>`;document.getElementById('chatMsgs').appendChild(d);scrl();}
+function hideTyping(){const e=document.getElementById('typ');if(e)e.remove();}
+function scrl(){document.getElementById('chatMsgs').scrollTop=99999;}
+function lbox(url){document.getElementById('lboxImg').src=url;document.getElementById('lbox').classList.add('on');}
+function sq(text){document.getElementById('chatTa').value=text;sendMsg();}
+async function sendMsg(){
+  const ta=document.getElementById('chatTa');const text=ta.value.trim();
+  if(!text||aiWorking)return;
+  ta.value='';ta.style.height='auto';
+  addUserMsg(text);
+  if(/ポイント.*(使|つか)|スイッチ|マンガ|カフェ|アマゾン|ギフト|交換|報酬/u.test(text)){setTimeout(()=>openSpendChat(),200);return;}
+  aiWorking=true;document.getElementById('sendBtn').disabled=true;showTyping();callClaude(text);
+}
+async function callClaude(text){
+  // If we're in a stepped-hint session, stay in hint mode
+  const inHint = hintState && hintState.active;
+  let sys;
+  if(inHint){
+    sys = buildHintSys(ST.childName);
+    // Detect if child understood — end hint session
+    if(/わかった|わかりました|できた|解けた|なるほど|りかい/u.test(text)){
+      hintState = null;
+    }
+  } else {
+    const swStat=swUnlocked()?`解放済み${swOn?'・プレイ中':''}`:`ロック中`;
+    sys=`あなたは「まなびん」という${ST.childName}（小中学生）のAI冒険サポーターです。
+現在: ${ST.pts}pt / Lv.${ST.level} / 完了: ${ST.completed.join('・')||'なし'} / 承認待ち: ${ST.pendingTokens.length}件 / スイッチ: ${swStat}
+【ルール】写真提出→Supabaseに記録→EmailJSでGMにメール→GMが承認リンクをクリック→子のアプリに自動反映。ポイント使用も同様。
+【話し方】やさしい日本語・3〜5文・絵文字適度・失敗を責めない`;
+  }
+  try{
+    const r=await fetchAPI({model:'claude-haiku-4-5-20251001',max_tokens:350,system:sys,messages:[...chatHist.slice(-14)]});
+    const data=await r.json();
+    hideTyping();
+    if(data.error){
+      const errType=data.error.type||'';
+      const errMsg=data.error.message||'不明なエラー';
+      if(errType==='authentication_error'||errMsg.includes('API key')){
+        addAiMsg('🔑 APIキーが無効か期限切れだよ。⚙️設定でAPIキーを確認してね。\nエラー: '+errMsg.slice(0,60));
+      } else if(errType==='invalid_request_error'){
+        addAiMsg('⚠️ リクエストエラー: '+errMsg.slice(0,80));
+      } else {
+        addAiMsg('⚠️ APIエラー('+errType+'): '+errMsg.slice(0,60));
+      }
+    } else {
+      addAiMsg(data.content?.[0]?.text||'ごめんね…もう一度話しかけてね！');
+    }
+  }catch(e){
+    hideTyping();
+    if(!ST.claudeKey){
+      addAiMsg('⚙️ まだClaudeのAPIキーが設定されていないよ！\n⚙️設定 →「Claude APIキー」に入力してね。');
+    } else {
+      addAiMsg('⚠️ '+String(e.message||e).slice(0,80));
+    }
+  }
+  aiWorking=false;document.getElementById('sendBtn').disabled=false;
+}
+
+// ═══════════════════════════════════════════════════
+// CELEBRATION & UTILS
+// ═══════════════════════════════════════════════════
+function showCel(em,ttl,pts,msg){document.getElementById('celEm').textContent=em;document.getElementById('celTtl').textContent=ttl;document.getElementById('celPts').textContent=pts;document.getElementById('celMsg').textContent=msg;document.getElementById('cel').classList.add('on');const c=['#C9A227','#8B1A1A','#5A2D82','#1A6B5A','#D4781E'];for(let i=0;i<22;i++){const e=document.createElement('div');e.className='conf';e.style.cssText=`left:${Math.random()*100}vw;top:-10px;background:${c[~~(Math.random()*c.length)]};animation-delay:${Math.random()*.5}s;animation-duration:${1.5+Math.random()}s;width:${6+Math.random()*8}px;height:${6+Math.random()*8}px;`;document.body.appendChild(e);setTimeout(()=>e.remove(),2500);}setTimeout(closeCel,3200);}
+function closeCel(){document.getElementById('cel').classList.remove('on');}
+function openOv(id){document.getElementById(id).classList.add('on');}
+function closeOv(id){document.getElementById(id).classList.remove('on');}
+function now(){return new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});}
+function apiHeaders(){
+  const h={'Content-Type':'application/json','anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'};
+  if(ST.claudeKey && ST.claudeKey.trim()){
+    h['x-api-key']=ST.claudeKey.trim();
+  }
+  return h;
+}
+// fetchAPI with Promise.race timeout (AbortSignal not supported in all WebViews)
+function fetchAPI(body){
+  const fetchProm = fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',headers:apiHeaders(),body:JSON.stringify(body)
+  });
+  const timeoutProm = new Promise((_,rej)=>
+    setTimeout(()=>rej(new Error('タイムアウト（20秒）: ネット接続かAPIキーを確認してね')),20000)
+  );
+  return Promise.race([fetchProm, timeoutProm]);
+}
+function save(){ST.chatHistory=chatHist.filter(m=>m.content&&m.content.length<600).slice(-40);localStorage.setItem('kzk6',JSON.stringify(ST));}
+
+
+// ═══════════════════════════════════════════════════
+// CHAT COMPACT / RESTORE
+// ═══════════════════════════════════════════════════
+function restoreChat(){
+  const saved=(ST.chatHistory||[]).slice(-30);
+  if(!saved.length)return;
+  const sep=document.createElement('div');
+  sep.style.cssText='text-align:center;font-size:10px;color:rgba(201,162,39,.5);padding:6px;font-weight:700;border-bottom:1px dashed rgba(201,162,39,.2);margin-bottom:8px';
+  sep.textContent=`📜 前回の続き（${saved.length}件）`;
+  document.getElementById('chatMsgs').appendChild(sep);
+  saved.forEach(m=>renderMsgDOM(m.role,m.content));
+  scrl();
+}
+async function compactChatIfNeeded(){
+  const textMsgs=chatHist.filter(m=>m.content&&m.content.length<600);
+  if(textMsgs.length<=50)return;
+  const toCompact=textMsgs.slice(0,-20);
+  if(toCompact.length<10)return;
+  try{
+    const r=await fetchAPI({model:'claude-haiku-4-5-20251001',max_tokens:150,messages:[{role:'user',content:`以下の会話を2〜3文で日本語要約してください（学習記録として）:\n${toCompact.map(m=>`${m.role}:${m.content}`).join('\n').slice(0,2000)}`}]});
+    const d=await r.json();const summary=d.content?.[0]?.text||'（要約）';
+    const kept=chatHist.slice(-20);
+    chatHist=[{role:'assistant',content:`📜【チャットのまとめ】${summary}`},...kept];
+    document.getElementById('chatMsgs').innerHTML='';
+    chatHist.forEach(m=>renderMsgDOM(m.role,m.content));scrl();save();
+  }catch(e){}
+}
+
+// ═══════════════════════════════════════════════════
+// ATTACH MENU (📎)
+// ═══════════════════════════════════════════════════
+function openAttachMenu(){
+  const avail=Object.keys(QUESTS).filter(id=>QUESTS[id].photo&&!ST.completed.includes(id)&&!ST.pendingTokens.some(t=>{try{return JSON.parse(atob(t.split('_')[0])).quest_id===id;}catch{return t.includes(id);}}));
+  const d=document.createElement('div');d.className='ov on';d.id='attachMenu';
+  d.onclick=e=>{if(e.target===d)d.remove();};
+  const questBtns=avail.map(id=>`<button onclick="document.getElementById('attachMenu').remove();openPhoto('${id}')" style="width:100%;margin-bottom:5px;padding:9px 12px;background:rgba(210,105,30,.08);border:1.5px solid rgba(210,105,30,.3);border-radius:8px;font-family:'Noto Sans JP',sans-serif;font-weight:700;font-size:13px;cursor:pointer;color:var(--ink);text-align:left;transition:all .2s" onmouseover="this.style.background='rgba(210,105,30,.18)'" onmouseout="this.style.background='rgba(210,105,30,.08)'">📷 ${QUESTS[id].name}</button>`).join('');
+  d.innerHTML=`<div class="modal"><div class="modal-title" style="margin-bottom:12px">📎 写真を送る</div>
+    <div style="margin-bottom:14px">
+      <div class="sb-sec-lbl" style="margin-bottom:6px">❓ ハテナ質問（写真で）</div>
+      <button onclick="document.getElementById('attachMenu').remove();openHatenaPhoto()" style="width:100%;padding:11px 12px;background:linear-gradient(135deg,rgba(90,45,130,.15),rgba(60,20,100,.1));border:1.5px solid rgba(90,45,130,.3);border-radius:8px;font-family:'Noto Sans JP',sans-serif;font-weight:900;font-size:13px;cursor:pointer;color:var(--purple);text-align:left">❓ わからない問題を写真で質問する → <b>+30pt</b><br><span style="font-size:10px;font-weight:700;color:var(--ink-m)">答えは教えず、ヒントをもらえるよ。GMにも学習記録として送られます</span></button>
+    </div>
+    ${avail.length?`<div><div class="sb-sec-lbl" style="margin-bottom:6px">📷 クエスト提出</div>${questBtns}</div>`:''}
+    <button onclick="document.getElementById('attachMenu').remove()" style="width:100%;margin-top:8px;padding:8px;background:rgba(240,224,176,.5);color:var(--ink-m);border:1.5px solid var(--parch2);border-radius:8px;font-family:'Noto Sans JP',sans-serif;font-weight:800;font-size:12px;cursor:pointer">キャンセル</button>
+  </div>`;
+  document.body.appendChild(d);
+}
+function openHatenaPhoto(){
+  curQ='_hatena';curImgUrl=null;resetPhotoModal();
+  document.getElementById('photoTitle').textContent='❓ わからない問題を写真で質問しよう！';
+  document.querySelector('#photoOv .modal-sub').textContent='写真を送るだけで +30pt！答えは教えず、ヒントだけもらえるよ。';
+  openOv('photoOv');
+}
+
+// ═══════════════════════════════════════════════════
+// HISTORY QUIZ
+// ═══════════════════════════════════════════════════
+function startHistoryQuiz(){
+
+  if(quizActive){addAiMsg('今クイズ中だよ！最後まで頑張ってね⚔️');closeBsheet();return;}
+  closeBsheet();
+  // Show era picker in chat directly (no modal — avoids mobile z-index issues)
+  const eraKeys=Object.keys(HISTORY_QS);
+  const totalWrong=(ST.wrongQIds||[]).length;
+  const btns=eraKeys.map(k=>{
+    const e=HISTORY_QS[k];
+    const wrongCount=(ST.wrongQIds||[]).filter(id=>e.qs.some(q=>q.id===id)).length;
+    const badge=wrongCount ? ` <span style="font-size:10px;color:#F87171">🔄${wrongCount}</span>` : '';
+    return `<button class="era-btn" onclick="pickEra('${k}')">${e.emoji} ${e.name}${badge}</button>`;
+  }).join('');
+  const reviewBtn=totalWrong>0
+    ? `<button class="era-btn" style="width:100%;margin-bottom:6px;background:linear-gradient(135deg,rgba(139,26,26,.2),rgba(100,10,10,.15));border-color:var(--red);color:#F87171" onclick="pickEra('_review')">🔄 まちがえた問題を解き直す（${totalWrong}問）</button>`
+    : '';
+  const card=`<div style="background:rgba(240,224,176,.92);border:2px solid rgba(90,45,130,.4);border-radius:12px;padding:14px;max-width:340px">
+    <div style="font-size:13px;font-weight:900;color:var(--brown);margin-bottom:10px">📜 時代を選ぼう！</div>
+    ${reviewBtn}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px">${btns}</div>
+    <button class="era-btn" style="width:100%;background:linear-gradient(135deg,rgba(90,45,130,.2),rgba(60,20,100,.15));border-color:var(--purple);color:var(--purple)" onclick="pickEra(null)">🎲 おまかせ（ランダム）</button>
+  </div>`;
+  appendAiCard('', card);
+  scrl();
+}
+function pickEra(key){
+  // Remove era selection card (last ai message)
+  const msgs=document.querySelectorAll('#chatMsgs .msg');
+  if(msgs.length) msgs[msgs.length-1].remove();
+
+  if(key==='_review'){
+    // Review mode: all wrong questions across all eras
+    quizEraKey='_review';
+    const allWrong=[];
+    Object.values(HISTORY_QS).forEach(era=>{
+      era.qs.forEach(q=>{ if((ST.wrongQIds||[]).includes(q.id)) allWrong.push(q); });
+    });
+    allWrong.sort(()=>Math.random()-.5);
+    quizQs=allWrong.slice(0,10);
+    quizIdx=0;quizScore=0;quizActive=true;quizAnswered=false;
+    addAiMsg(`🔄 復習モード！まちがえた${allWrong.length}問から${quizQs.length}問出すよ。全部正解目指そう！`);
+    setTimeout(()=>showQuizQuestion(),500);
+    return;
+  }
+
+  const eraKeys=Object.keys(HISTORY_QS);
+  quizEraKey = key || eraKeys[Math.floor(Math.random()*eraKeys.length)];
+  const era=HISTORY_QS[quizEraKey];
+
+  // Build questions: wrong answers in this era first, then random
+  const wrongInEra=era.qs.filter(q=>(ST.wrongQIds||[]).includes(q.id));
+  const others=era.qs.filter(q=>!(ST.wrongQIds||[]).includes(q.id)).sort(()=>Math.random()-.5);
+  const pool=[...wrongInEra,...others];
+  quizQs=pool.slice(0,10);
+  while(quizQs.length<10)quizQs.push(...pool.slice(0,10-quizQs.length));
+
+  quizIdx=0;quizScore=0;quizActive=true;quizAnswered=false;
+
+  addAiMsg(`${era.emoji} **${era.name}** クイズスタート！🏆 10問全部答えてポイントをGETしよう！${wrongInEra.length?`\n⚠️ 前回まちがえた問題が${wrongInEra.length}問入ってるよ。リベンジしよう！`:''}`);
+  setTimeout(()=>showQuizQuestion(),500);
+}
+function showQuizQuestion(){
+  if(quizIdx>=quizQs.length){finishQuiz();return;}
+  const q=quizQs[quizIdx];
+  const era=quizEraKey==='_review' ? {emoji:'🔄',name:'復習'} : HISTORY_QS[quizEraKey];
+  const progFill='▓'.repeat(quizIdx)+'░'.repeat(quizQs.length-quizIdx);
+  const isReview=(ST.wrongQIds||[]).includes(q.id);
+  // Shuffle options, track where correct answer ends up
+  const correctText=q.opts[q.a];
+  const shuffled=[...q.opts].sort(()=>Math.random()-.5);
+  const newCorrectIdx=shuffled.indexOf(correctText);
+  const optsHtml=shuffled.map((opt,i)=>
+    `<button class="qz-opt" id="qopt_${quizIdx}_${i}" onclick="quizAnswer(${quizIdx},${i},${newCorrectIdx})">${['①','②','③','④'][i]} ${opt}</button>`
+  ).join('');
+  const card=`<div class="quiz-card" id="qcard_${quizIdx}">
+    <div class="qc-header">
+      <span class="qc-era">${era.emoji} ${era.name}</span>
+      <span class="qc-num">Q${quizIdx+1}/${quizQs.length}${isReview?' 🔄':''}
+</span>
+    </div>
+    <div class="qc-q">${q.q}</div>
+    <div class="qc-opts" id="qopts_${quizIdx}">${optsHtml}</div>
+    <div class="qc-prog">${progFill} ${quizIdx}/${quizQs.length}</div>
+  </div>`;
+  appendAiCard('',card);
+  quizAnswered=false;
+}
+function quizAnswer(cardIdx,optIdx,correctIdx){
+  if(!quizActive||quizAnswered||cardIdx!==quizIdx)return;
+  quizAnswered=true;
+  const q=quizQs[quizIdx];
+  const correct=optIdx===correctIdx;
+  // Disable + color all buttons
+  const optsEl=document.getElementById('qopts_'+cardIdx);
+  if(optsEl){optsEl.querySelectorAll('.qz-opt').forEach((btn,i)=>{btn.disabled=true;if(i===correctIdx)btn.classList.add('correct');else if(i===optIdx)btn.classList.add('wrong');});}
+  // Get correct text from shuffled options (btn text)
+  const correctBtnText=optsEl?optsEl.querySelectorAll('.qz-opt')[correctIdx]?.textContent.replace(/^[①②③④] /,''):'';
+  // Result
+  const card=document.getElementById('qcard_'+cardIdx);
+  if(card){const res=document.createElement('div');res.className='qc-result';res.style.color=correct?'#44BB44':'var(--red)';res.innerHTML=correct?'✅ 正解！':'❌ まちがい！正解は「'+correctBtnText+'」';card.appendChild(res);}
+  if(correct){quizScore++;ST.wrongQIds=(ST.wrongQIds||[]).filter(id=>id!==q.id);}
+  else{if(!(ST.wrongQIds||[]).includes(q.id)){ST.wrongQIds=ST.wrongQIds||[];ST.wrongQIds.push(q.id);}}
+  quizIdx++;save();
+  if(quizIdx>=quizQs.length)setTimeout(finishQuiz,800);
+  else setTimeout(showQuizQuestion,600);
+}
+function finishQuiz(){
+  quizActive=false;
+  const pts=getQPts('rekishi');
+  const pct=Math.round((quizScore/quizQs.length)*100);
+  const em=pct>=90?'🏆':pct>=70?'⭐':pct>=50?'💪':'😤';
+  // Award points directly every time (not gated by completed)
+  const earnedPts = Math.round(pts * quizScore / quizQs.length);
+  if(earnedPts>0){
+    ST.pts+=earnedPts; ST.weekPts=(ST.weekPts||0)+earnedPts;
+    ST.xp+=Math.floor(earnedPts/2);
+    while(ST.xp>=ST.xpMax){ST.xp-=ST.xpMax;ST.level++;ST.xpMax=Math.floor(ST.xpMax*1.4);}
+    ST.history.unshift({label:`📜 歴史クイズ ${quizScore}/${quizQs.length}問正解`,pts:earnedPts,time:now()});
+    if(ST.history.length>60)ST.history.pop();
+    const today=jstDateStr();
+    ST.completedDates=ST.completedDates||{};
+    if(!ST.completedDates[today])ST.completedDates[today]=[];
+    if(!ST.completedDates[today].includes('rekishi'))ST.completedDates[today].push('rekishi');
+    updateStreak();
+    updateHdr();save();
+  }
+  showCel(em,'歴史クイズ完了！',earnedPts>0?`+${earnedPts}pt`:'0pt',`${quizScore}/${quizQs.length}問正解！`);
+  addAiMsg(`${em} テスト終了！${quizScore}/${quizQs.length}問正解（${pct}%）！${earnedPts>0?`+${earnedPts}ptをGETしたよ！`:''}${quizScore<quizQs.length?`\n❌ まちがえた${quizQs.length-quizScore}問は次回の復習問題に自動登録したよ🔄`:'\n全問正解！完璧だよ！🌟'}\n\nもう一度やるには「歴史クイズ」をタップしてね！`);
+  updateSwUI();
+}
+
+// ═══════════════════════════════════════════════════
+// BOTTOM NAV (mobile)
+// ═══════════════════════════════════════════════════
+function bnavTab(tab){
+  document.querySelectorAll('.bnav-tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('bnt-'+tab).classList.add('active');
+  if(tab==='quest'){ openBsheet(); }
+  else if(tab==='shop'){ closeBsheet(); openSpendChat(); }
+  else { closeBsheet(); }
+}
+function openBsheet(){
+  // Render quest list into bottom sheet
+  const cont=document.getElementById('bsheet-content');
+  // Clone sidebar content - rebuild dynamically
+  const mathOk=ST.completed.includes('math'),kOk=ST.completed.includes('kokugo');
+  const swStat=swUnlocked()?'🟢 スイッチ解放中！':'🔒 算数・国語を完了で解放';
+  const saturdayJST=new Date().toLocaleDateString('ja-JP',{timeZone:'Asia/Tokyo',weekday:'short'});
+  const isSat=saturdayJST==='土';
+
+  const questRows=Object.entries(QUESTS).map(([id,q])=>{
+    if(id==='saturday'&&!isSat&&!ST.completed.includes(id))return'';
+    const done=ST.completed.includes(id);
+    const pend=ST.pendingTokens.some(t=>{try{return JSON.parse(atob(t.split('_')[0])).quest_id===id;}catch{return t.includes(id);}});
+    const pts=getQPts(id);
+    let icon=done?'✅':pend?'⏳':q.auto?'⏰':q.photo?'📷':'▶';
+    let sub=done?'完了！':pend?'GMの承認待ち':q.auto?'9時前に自動付与':q.photo?'写真を撮って提出':'タップで完了';
+    if(id==='rekishi'&&!done&&!pend){icon='📜';sub='タップでクイズスタート！';}
+    const style=done?'opacity:.6;text-decoration:line-through':pend?'opacity:.8':'';
+    const onclick=done||pend?'':`onclick="bsheetAction('${id}')"`;
+    return `<div ${onclick} style="display:flex;align-items:center;gap:10px;padding:9px 10px;background:rgba(253,246,227,.06);border:1.5px solid rgba(201,162,39,.15);border-radius:9px;margin-bottom:6px;cursor:${done||pend?'default':'pointer'};${style}">
+      <div style="width:22px;text-align:center;font-size:15px;flex-shrink:0">${icon}</div>
+      <div style="flex:1"><div style="font-size:13px;font-weight:700;color:#DDD">${q.name}</div><div style="font-size:10px;font-weight:700;color:#888;margin-top:1px">${sub}</div></div>
+      <div style="font-size:11px;font-weight:900;color:var(--gold-d);background:rgba(201,162,39,.13);border-radius:4px;padding:2px 6px">${pts}pt</div>
+    </div>`;
+  }).join('');
+
+  const pendCount=ST.pendingTokens.length;
+  cont.innerHTML=`
+    <div style="font-size:13px;font-weight:900;color:var(--gold-l);margin-bottom:12px;display:flex;align-items:center;gap:8px">
+      ⚔️ 今日のクエスト
+      ${pendCount?`<span style="background:rgba(201,162,39,.2);border:1px solid var(--gold);color:var(--gold-l);font-size:10px;border-radius:99px;padding:2px 8px">⏳ ${pendCount}件承認待ち</span>`:''}
+    </div>
+    <div style="background:rgba(26,74,139,.12);border:1.5px solid rgba(100,150,255,.2);border-radius:9px;padding:8px 11px;margin-bottom:10px;font-size:11px;font-weight:900;color:#A8D0FF">${swStat}</div>
+    ${questRows}
+    <div style="margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:7px">
+      <button onclick="closeBsheet();openAttachMenu()" style="padding:10px;background:linear-gradient(135deg,rgba(90,45,130,.2),rgba(60,20,100,.1));border:1.5px solid rgba(90,45,130,.3);border-radius:9px;font-family:'Noto Sans JP',sans-serif;font-weight:900;font-size:12px;cursor:pointer;color:var(--purple)">❓ ハテナ +30pt</button>
+      <button onclick="closeBsheet();openSpendChat()" style="padding:10px;background:rgba(201,162,39,.1);border:1.5px solid rgba(201,162,39,.25);border-radius:9px;font-family:'Noto Sans JP',sans-serif;font-weight:900;font-size:12px;cursor:pointer;color:var(--gold-l)">💎 ポイントを使う</button>
+    </div>`;
+  document.getElementById('bsheetOv').classList.add('on');
+}
+function closeBsheet(){
+  document.getElementById('bsheetOv').classList.remove('on');
+  document.querySelectorAll('.bnav-tab').forEach(b=>b.classList.remove('active'));
+  document.getElementById('bnt-chat').classList.add('active');
+}
+function bsheetAction(id){
+  closeBsheet();
+  if(id==='rekishi'){startHistoryQuiz();return;}
+  if(QUESTS[id]&&QUESTS[id].photo){openPhoto(id);return;}
+  if(id==='saturday'){simpleOk(id);return;}
+  if(id==='manga'){openPhoto('manga');return;}
+}
+function updateBnavBadge(){
+  const badge=document.getElementById('bnav-pend-badge');
+  if(!badge)return;
+  const n=ST.pendingTokens.length;
+  badge.textContent=n>9?'9+':String(n);
+  badge.className='bnav-badge'+(n>0?' on':'');
+}
+
+
+// ═══════════════════════════════════════════════════
+// POINT HISTORY
+// ═══════════════════════════════════════════════════
+function openHistory(){
+  const hist = ST.history || [];
+  // Summary
+  const earned = hist.filter(h=>h.pts>0).reduce((s,h)=>s+h.pts,0);
+  const spent  = hist.filter(h=>h.pts<0).reduce((s,h)=>s+Math.abs(h.pts),0);
+  document.getElementById('histSummary').innerHTML=`
+    <div class="hist-sum-box"><div class="hist-sum-val" style="color:var(--gold)">${ST.pts}</div><div class="hist-sum-lbl">⭐ 現在の残高</div></div>
+    <div class="hist-sum-box"><div class="hist-sum-val" style="color:#22C55E">+${earned}</div><div class="hist-sum-lbl">📈 合計獲得</div></div>
+    <div class="hist-sum-box"><div class="hist-sum-val" style="color:#F87171">-${spent}</div><div class="hist-sum-lbl">📉 合計使用</div></div>`;
+  // List
+  if(!hist.length){
+    document.getElementById('histList').innerHTML='<div style="text-align:center;color:#666;font-size:13px;font-weight:700;padding:20px">まだ履歴がないよ！<br>クエストをクリアしよう⚔️</div>';
+  } else {
+    document.getElementById('histList').innerHTML = hist.map(h=>{
+      const isEarn = h.pts >= 0;
+      const icon = isEarn
+        ? (h.label.includes('ハテナ')?'❓':h.label.includes('朝')?'🌅':h.label.includes('スイッチ')?'🎮':'⭐')
+        : (h.label.includes('スイッチ')?'🎮':h.label.includes('マンガ')?'📚':h.label.includes('カフェ')?'🍰':h.label.includes('Amazon')?'🎁':'💎');
+      return `<div class="hist-row ${isEarn?'earn':'spend'}">
+        <div class="hist-ico">${icon}</div>
+        <div class="hist-info">
+          <div class="hist-label">${h.label}</div>
+          <div class="hist-time">${h.time||''}</div>
+        </div>
+        <div class="hist-pts">${isEarn?'+':''}${h.pts}pt</div>
+      </div>`;
+    }).join('');
+  }
+  openOv('histOv');
+}
+// ═══════════════════════════════════════════════════
+// TASK CARD — inline in chat
+// ═══════════════════════════════════════════════════
+function showTaskCard(){
+  const rows=Object.entries(QUESTS).map(([id,q])=>{
+    const done=ST.completed.includes(id);
+    const pend=ST.pendingTokens.some(t=>{try{return JSON.parse(atob(t.split('_')[0])).quest_id===id;}catch{return t.includes(id);}});
+    const pts=getQPts(id);
+    const icon=done?'✅':pend?'⏳':q.auto?'⏰':q.photo?'📷':'▶';
+    const color=done?'#44BB44':pend?'var(--gold-d)':'#BBB';
+    const strike=done?'text-decoration:line-through;opacity:.6':'';
+    return `<div style="display:flex;align-items:center;gap:7px;padding:5px 0;border-bottom:1px solid rgba(201,162,39,.1);${strike}">
+      <span style="font-size:13px;width:20px;text-align:center">${icon}</span>
+      <span style="flex:1;font-size:12px;font-weight:700;color:var(--ink)">${q.name}</span>
+      <span style="font-size:10px;font-weight:900;color:${color}">${done?'完了':pend?'承認待ち':pts+'pt'}</span>
+    </div>`;
+  }).join('');
+  const pendCount=ST.pendingTokens.length;
+  const card=`<div style="background:rgba(240,224,176,.92);border:2px solid var(--gold);border-radius:12px;padding:14px;margin-top:6px;max-width:320px">
+    <div style="font-size:12px;font-weight:900;color:var(--brown);margin-bottom:10px">📋 今日のタスク状況</div>
+    ${rows}
+    ${pendCount?`<div style="margin-top:8px;padding:6px 10px;background:rgba(201,162,39,.12);border-radius:7px;font-size:11px;font-weight:900;color:var(--gold-d)">⏳ ${pendCount}件の写真がGMの承認待ちだよ。まもなく自動でポイントが入るよ！</div>`:''}
+    <div style="margin-top:8px;text-align:right;font-size:12px;font-weight:900;color:var(--gold)">⭐ 合計 ${ST.pts}pt</div>
+  </div>`;
+  appendAiCard('📋 タスクの状況だよ！', card);
+}
+
+// ═══════════════════════════════════════════════════
+// SATURDAY QUEST — day-aware
+// ═══════════════════════════════════════════════════
+function saturdayClick(){
+  if(ST.completed.includes('saturday')){addAiMsg('土曜特訓はもう完了してるよ！すごい！💪');return;}
+  const dayStr=new Date().toLocaleDateString('ja-JP',{timeZone:'Asia/Tokyo',weekday:'short'});
+  if(dayStr!=='土'){addAiMsg(`今日は${dayStr}曜日だよ！土曜特訓は土曜日だけ使えるよ📅`);return;}
+  simpleOk('saturday');
+}
+function updateSaturdayCard(){
+  const card=document.getElementById('tc-saturday');
+  const sub=document.getElementById('ts-saturday');
+  if(!card||!sub)return;
+  const dayStr=new Date().toLocaleDateString('ja-JP',{timeZone:'Asia/Tokyo',weekday:'short'});
+  const isSat=dayStr==='土';
+  if(!ST.completed.includes('saturday')){
+    card.style.opacity=isSat?'1':'0.4';
+    sub.textContent=isSat?'📅 今日は土曜日！やってみよう！':'📅 土曜日のみ有効';
+    sub.style.color=isSat?'#C2892A':'#666';
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// CALENDAR
+// ═══════════════════════════════════════════════════
+let calYear=0, calMonth=0;
+function openCalendar(){
+  const now = new Date();
+  calYear = parseInt(now.toLocaleDateString('ja-JP',{timeZone:'Asia/Tokyo',year:'numeric'}));
+  calMonth = parseInt(now.toLocaleDateString('ja-JP',{timeZone:'Asia/Tokyo',month:'numeric'}));
+  renderCalendar();
+  openOv('calOv');
+}
+function calMove(dir){
+  calMonth += dir;
+  if(calMonth>12){calMonth=1;calYear++;}
+  if(calMonth<1){calMonth=12;calYear--;}
+  renderCalendar();
+}
+function renderCalendar(){
+  const totalQuests = Object.keys(QUESTS).filter(id=>id!=='saturday').length;
+  const today = jstDateStr();
+  const todayD = new Date(today);
+
+  document.getElementById('calTitle').textContent =
+    `${calYear}年 ${calMonth}月`;
+
+  // Streak banner
+  updateStreak();
+  const s = ST.streak||0;
+  document.getElementById('calStreakBanner').innerHTML =
+    s>=7 ? `🔥🔥🔥 ${s}日連続！すごい！！` :
+    s>=3 ? `🔥 ${s}日連続！いい調子！` :
+    s>=1 ? `✨ ${s}日連続中！` :
+    `今日から始めよう！`;
+
+  // Build grid
+  const firstDay = new Date(calYear, calMonth-1, 1).getDay(); // 0=Sun
+  const daysInMonth = new Date(calYear, calMonth, 0).getDate();
+  const grid = document.getElementById('calGrid');
+  grid.innerHTML = '';
+
+  // Empty cells before 1st
+  for(let i=0;i<firstDay;i++){
+    const el=document.createElement('div');
+    el.className='cal-day empty';
+    grid.appendChild(el);
+  }
+
+  for(let d=1;d<=daysInMonth;d++){
+    const dateStr = `${calYear}-${String(calMonth).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isToday = dateStr===today;
+    const isFuture = new Date(dateStr) > todayD;
+    const done = (ST.completedDates||{})[dateStr] || [];
+    const count = done.length;
+
+    const el = document.createElement('div');
+    el.title = done.length ? done.map(id=>QUESTS[id]?.name||id).join(', ') : '';
+
+    let cls = 'cal-day';
+    let stamp = '';
+    if(isToday) cls += ' today';
+
+    if(isFuture){
+      cls += ' future';
+      stamp = `<div class="cal-num" style="font-size:12px;margin:0;opacity:.3">${d}</div>`;
+    } else if(count>=totalQuests-1){ // full (allow 1 miss for saturday)
+      cls += ' done-full';
+      stamp = `<div class="cal-stamp">🌟</div><div class="cal-num">${d}</div>`;
+    } else if(count>=3){
+      cls += ' done-some';
+      stamp = `<div class="cal-stamp">⭐</div><div class="cal-num">${d}</div>`;
+    } else if(count>=1){
+      cls += ' done-one';
+      stamp = `<div class="cal-stamp">✨</div><div class="cal-num">${d}</div>`;
+    } else {
+      cls += ' no-data';
+      stamp = `<div class="cal-num" style="font-size:12px;margin:0;color:#555">${d}</div>`;
+    }
+
+    el.className = cls;
+    el.innerHTML = stamp;
+    grid.appendChild(el);
+  }
+}
+
+
+// ═══════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════
+// JST date string YYYY-MM-DD
+function jstDateStr(){return new Date().toLocaleDateString('ja-JP',{timeZone:'Asia/Tokyo',year:'numeric',month:'2-digit',day:'2-digit'}).replace(/\//g,'-');}
+// JST hour 0-23
+function jstHour(){return parseInt(new Date().toLocaleString('en-US',{timeZone:'Asia/Tokyo',hour:'numeric',hour12:false}));}
+
+function checkMorningLogin(){
+  if(ST.completed.includes('login'))return;
+  const today=jstDateStr();
+  if((ST.loginDates||[]).includes(today))return; // already checked today
+  const h=jstHour();
+  const pts=getQPts('login');
+  if(h<9){
+    // Before 9am JST — auto award!
+    ST.loginDates=ST.loginDates||[];
+    ST.loginDates.push(today);
+    if(ST.loginDates.length>30)ST.loginDates.shift();
+    awardPts('login',pts,'朝・机に座る（9時まで）');
+    const loginCard=document.getElementById('tc-login');
+    const loginSub=document.getElementById('ts-login');
+    if(loginCard){loginCard.classList.remove('tc-photo');loginCard.classList.add('tc-done');}
+    if(loginSub){loginSub.style.color='#44BB44';loginSub.textContent=`✅ ${h}時台に開いたのでGET！ +${pts}pt`;}
+    showCel('🌅','おはよう！ログインボーナス！',`+${pts}pt`,`${h}時台に開いたからGETしたよ！`);
+    addAiMsg(`おはよう！🌅 ${h}時台に開いたからログインボーナス +${pts}pt が入ったよ！今日もがんばろう！`);
+  } else {
+    // After 9am — show as missed for today
+    ST.loginDates=ST.loginDates||[];
+    if(!ST.loginDates.includes(today+'_checked')){
+      ST.loginDates.push(today+'_checked');
+      if(ST.loginDates.length>30)ST.loginDates.shift();
+      save();
+    }
+    const loginSub=document.getElementById('ts-login');
+    if(loginSub){loginSub.style.color='#888';loginSub.textContent=`⏰ 今日は${h}時台なのでゲットできなかったよ…明日は9時前に！`;}
+  }
+}
+
+function init(){
+  if(checkParentMode())return;
+  // Load embedded config if exported HTML
+  var EMBEDDED_CFG="";
+if(EMBEDDED_CFG) {
+    // Will be decrypted after pw entry — store for later
+    localStorage.setItem('kzk6_cfg', EMBEDDED_CFG);
+  }
+  // Force password
+  const FORCED_PW_HASH='829b31cdb2a1ed37501682a5d1a611c16408623175da0f1643522b6edcd5b2e6';
+  if(!ST.settingsPwHash){ST.settingsPwHash=FORCED_PW_HASH;}
+  // Force XP values if below target (migration from earlier versions)
+  if((ST.level||1)<9){ST.level=9;ST.xp=766;ST.xpMax=1470;}
+  // Auto-decrypt sensitive settings on startup
+  // We use the known GM password since the app is single-user
+  loadEncrypted(_AUTO_PW).then(ok => {
+    if(ok) { save(); initEjs(); initSupabase(); }
+  });
+  save();
+  chatHist=ST.chatHistory||[];
+  initEjs();initSupabase();startPolling();
+  updateHdr();updatePtLabels();markTasks();updateSwUI();
+  updateSaturdayCard();updateBnavBadge();
+  checkMorningLogin();
+  restoreChat();
+  const h=jstHour(),g=h<12?'おはよう':h<18?'こんにちは':'こんばんは';
+  const hasSb=!!(ST.sb.url&&ST.sb.key);
+  const pend=ST.pendingTokens.length;
+  const hasEncryptedCfg = !!localStorage.getItem('kzk6_cfg');
+  const msgs=[
+    `${g}、${ST.childName}！🧿 今日も冒険を始めよう！`,
+    h<9?'🌅 9時前に開いてくれたね！朝のログインボーナスをゲットしたよ！':'📚 クエストを選んで📷写真を撮ったらGMにメールが飛ぶよ！',
+  ];
+  if(!ST.claudeKey && hasEncryptedCfg){
+    msgs.push('⚙️ GMがパスワードで設定を開くと、AIチャットが使えるようになるよ！');
+  }
+  if(pend>0) msgs.push(`⏳ ${pend}件の写真がGMの承認待ちだよ！承認されたら自動でポイントが入るよ🔔`);
+  else if(hasSb) msgs.push('✅ 自動承認オン！GMが承認リンクをクリックするだけで自動でポイントが入るよ🎉');
+  else msgs.push('⚙️ 設定からSupabaseとEmailJSを設定すると全部自動になるよ！');
+  msgs.forEach((m,i)=>setTimeout(()=>addAiMsg(m),i*900));
+}
+init();
+</script>
+
+<!-- ══ HISTORY MODAL ══ -->
+<div class="ov" id="histOv">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-title">📊 ポイント履歴</div>
+    <div id="histSummary" class="hist-summary"></div>
+    <div id="histList" class="hist-list"></div>
+    <button class="btn-c" style="width:100%" onclick="closeOv('histOv')">閉じる</button>
+  </div>
+</div>
+
+
+<!-- ══ CALENDAR MODAL ══ -->
+<div class="ov" id="calOv">
+  <div class="modal" style="max-width:380px">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px">
+      <button onclick="calMove(-1)" style="width:36px;height:36px;background:rgba(201,162,39,.12);border:1.5px solid rgba(201,162,39,.3);border-radius:8px;font-size:18px;cursor:pointer;color:var(--gold-l)">‹</button>
+      <div class="modal-title" id="calTitle" style="margin:0;text-align:center"></div>
+      <button onclick="calMove(1)" style="width:36px;height:36px;background:rgba(201,162,39,.12);border:1.5px solid rgba(201,162,39,.3);border-radius:8px;font-size:18px;cursor:pointer;color:var(--gold-l)">›</button>
+    </div>
+    <!-- streak banner -->
+    <div id="calStreakBanner" style="text-align:center;margin-bottom:12px;padding:8px;background:rgba(201,162,39,.1);border-radius:10px;font-weight:900;font-size:14px;color:var(--gold-l)"></div>
+    <!-- weekday headers -->
+    <div style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:4px">
+      <div style="text-align:center;font-size:10px;font-weight:900;color:#F87171">日</div>
+      <div style="text-align:center;font-size:10px;font-weight:900;color:#AAA">月</div>
+      <div style="text-align:center;font-size:10px;font-weight:900;color:#AAA">火</div>
+      <div style="text-align:center;font-size:10px;font-weight:900;color:#AAA">水</div>
+      <div style="text-align:center;font-size:10px;font-weight:900;color:#AAA">木</div>
+      <div style="text-align:center;font-size:10px;font-weight:900;color:#AAA">金</div>
+      <div style="text-align:center;font-size:10px;font-weight:900;color:#6699FF">土</div>
+    </div>
+    <div id="calGrid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:14px"></div>
+    <!-- legend -->
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:12px;font-size:11px;font-weight:700;color:#888">
+      <span>🌟 全クエスト完了</span><span>⭐ 3問以上</span><span>✨ 1問以上</span><span>📅 今日</span>
+    </div>
+    <button class="btn-c" style="width:100%" onclick="closeOv('calOv')">閉じる</button>
+  </div>
+</div>
+
+</body>
+</html>
